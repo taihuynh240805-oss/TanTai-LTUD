@@ -21,11 +21,15 @@ namespace MiniSupermarket.WinForms
             pnlHeader = new Panel();
             lblSubtitle = new Label();
             lblTitle = new Label();
+            lblSessionInfo = new Label();
             btnOpenCategory = new Button();
             btnOpenCustomer = new Button();
-            lblApiStatus = new Label();
-            btnCheckApi = new Button();
+            grpRoleTest = new GroupBox();
+            btnTestStaffPos = new Button();
+            btnTestAdminDashboard = new Button();
+            btnLogout = new Button();
             pnlHeader.SuspendLayout();
+            grpRoleTest.SuspendLayout();
             SuspendLayout();
             // 
             // pnlHeader
@@ -36,7 +40,7 @@ namespace MiniSupermarket.WinForms
             pnlHeader.Dock = DockStyle.Top;
             pnlHeader.Location = new Point(0, 0);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(640, 96);
+            pnlHeader.Size = new Size(640, 92);
             pnlHeader.TabIndex = 0;
             // 
             // lblTitle
@@ -46,8 +50,8 @@ namespace MiniSupermarket.WinForms
             lblTitle.ForeColor = Color.White;
             lblTitle.Location = new Point(0, 0);
             lblTitle.Name = "lblTitle";
-            lblTitle.Padding = new Padding(0, 16, 0, 0);
-            lblTitle.Size = new Size(640, 52);
+            lblTitle.Padding = new Padding(0, 14, 0, 0);
+            lblTitle.Size = new Size(640, 50);
             lblTitle.TabIndex = 0;
             lblTitle.Text = "HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
@@ -55,25 +59,37 @@ namespace MiniSupermarket.WinForms
             // lblSubtitle
             // 
             lblSubtitle.Dock = DockStyle.Fill;
-            lblSubtitle.Font = new Font("Segoe UI", 9.75F, FontStyle.Regular);
+            lblSubtitle.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
             lblSubtitle.ForeColor = Color.FromArgb(203, 213, 225);
-            lblSubtitle.Location = new Point(0, 52);
+            lblSubtitle.Location = new Point(0, 50);
             lblSubtitle.Name = "lblSubtitle";
-            lblSubtitle.Size = new Size(640, 44);
+            lblSubtitle.Size = new Size(640, 42);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Thực hành Buổi 1: ASP.NET Core Web API & WinForms Client (.NET 8.0)";
+            lblSubtitle.Text = "Bảo mật JWT & Phân quyền Vai trò (Admin / Cashier) - .NET 8.0";
             lblSubtitle.TextAlign = ContentAlignment.TopCenter;
+            // 
+            // lblSessionInfo
+            // 
+            lblSessionInfo.BackColor = Color.FromArgb(224, 242, 254);
+            lblSessionInfo.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            lblSessionInfo.ForeColor = Color.FromArgb(3, 105, 161);
+            lblSessionInfo.Location = new Point(50, 108);
+            lblSessionInfo.Name = "lblSessionInfo";
+            lblSessionInfo.Size = new Size(540, 36);
+            lblSessionInfo.TabIndex = 1;
+            lblSessionInfo.Text = "Tài khoản: ... | Vai trò hiện tại: ...";
+            lblSessionInfo.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // btnOpenCategory
             // 
             btnOpenCategory.BackColor = Color.FromArgb(25, 118, 210);
             btnOpenCategory.FlatStyle = FlatStyle.Flat;
-            btnOpenCategory.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
+            btnOpenCategory.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnOpenCategory.ForeColor = Color.White;
-            btnOpenCategory.Location = new Point(60, 130);
+            btnOpenCategory.Location = new Point(50, 160);
             btnOpenCategory.Name = "btnOpenCategory";
-            btnOpenCategory.Size = new Size(520, 64);
-            btnOpenCategory.TabIndex = 1;
+            btnOpenCategory.Size = new Size(540, 56);
+            btnOpenCategory.TabIndex = 2;
             btnOpenCategory.Text = "1. Phân hệ Quản lý Nhóm hàng (Categories)";
             btnOpenCategory.UseVisualStyleBackColor = false;
             btnOpenCategory.Click += btnOpenCategory_Click;
@@ -82,50 +98,82 @@ namespace MiniSupermarket.WinForms
             // 
             btnOpenCustomer.BackColor = Color.FromArgb(0, 121, 107);
             btnOpenCustomer.FlatStyle = FlatStyle.Flat;
-            btnOpenCustomer.Font = new Font("Segoe UI", 11.5F, FontStyle.Bold);
+            btnOpenCustomer.Font = new Font("Segoe UI", 11F, FontStyle.Bold);
             btnOpenCustomer.ForeColor = Color.White;
-            btnOpenCustomer.Location = new Point(60, 212);
+            btnOpenCustomer.Location = new Point(50, 228);
             btnOpenCustomer.Name = "btnOpenCustomer";
-            btnOpenCustomer.Size = new Size(520, 64);
-            btnOpenCustomer.TabIndex = 2;
+            btnOpenCustomer.Size = new Size(540, 56);
+            btnOpenCustomer.TabIndex = 3;
             btnOpenCustomer.Text = "2. Phân hệ Quản lý Khách hàng thân thiết (Customers)";
             btnOpenCustomer.UseVisualStyleBackColor = false;
             btnOpenCustomer.Click += btnOpenCustomer_Click;
             // 
-            // lblApiStatus
+            // grpRoleTest
             // 
-            lblApiStatus.Font = new Font("Segoe UI", 9.5F, FontStyle.Regular);
-            lblApiStatus.Location = new Point(60, 304);
-            lblApiStatus.Name = "lblApiStatus";
-            lblApiStatus.Size = new Size(390, 40);
-            lblApiStatus.TabIndex = 3;
-            lblApiStatus.Text = "Trạng thái Backend API: Đang kiểm tra...";
-            lblApiStatus.TextAlign = ContentAlignment.MiddleLeft;
+            grpRoleTest.Controls.Add(btnTestStaffPos);
+            grpRoleTest.Controls.Add(btnTestAdminDashboard);
+            grpRoleTest.Font = new Font("Segoe UI", 9.25F, FontStyle.Regular);
+            grpRoleTest.ForeColor = Color.FromArgb(51, 65, 85);
+            grpRoleTest.Location = new Point(50, 298);
+            grpRoleTest.Name = "grpRoleTest";
+            grpRoleTest.Size = new Size(540, 74);
+            grpRoleTest.TabIndex = 4;
+            grpRoleTest.TabStop = false;
+            grpRoleTest.Text = "Kiểm chứng nhanh API Phân quyền (Admin vs Cashier)";
             // 
-            // btnCheckApi
+            // btnTestStaffPos
             // 
-            btnCheckApi.BackColor = Color.FromArgb(71, 85, 105);
-            btnCheckApi.FlatStyle = FlatStyle.Flat;
-            btnCheckApi.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
-            btnCheckApi.ForeColor = Color.White;
-            btnCheckApi.Location = new Point(456, 308);
-            btnCheckApi.Name = "btnCheckApi";
-            btnCheckApi.Size = new Size(124, 32);
-            btnCheckApi.TabIndex = 4;
-            btnCheckApi.Text = "Kiểm tra lại API";
-            btnCheckApi.UseVisualStyleBackColor = false;
-            btnCheckApi.Click += btnCheckApi_Click;
+            btnTestStaffPos.BackColor = Color.FromArgb(69, 90, 100);
+            btnTestStaffPos.FlatStyle = FlatStyle.Flat;
+            btnTestStaffPos.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTestStaffPos.ForeColor = Color.White;
+            btnTestStaffPos.Location = new Point(16, 26);
+            btnTestStaffPos.Name = "btnTestStaffPos";
+            btnTestStaffPos.Size = new Size(246, 34);
+            btnTestStaffPos.TabIndex = 0;
+            btnTestStaffPos.Text = "Màn hình POS (/staff-pos)";
+            btnTestStaffPos.UseVisualStyleBackColor = false;
+            btnTestStaffPos.Click += btnTestStaffPos_Click;
+            // 
+            // btnTestAdminDashboard
+            // 
+            btnTestAdminDashboard.BackColor = Color.FromArgb(123, 31, 162);
+            btnTestAdminDashboard.FlatStyle = FlatStyle.Flat;
+            btnTestAdminDashboard.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTestAdminDashboard.ForeColor = Color.White;
+            btnTestAdminDashboard.Location = new Point(278, 26);
+            btnTestAdminDashboard.Name = "btnTestAdminDashboard";
+            btnTestAdminDashboard.Size = new Size(246, 34);
+            btnTestAdminDashboard.TabIndex = 1;
+            btnTestAdminDashboard.Text = "Trang Quản trị (/admin-dashboard)";
+            btnTestAdminDashboard.UseVisualStyleBackColor = false;
+            btnTestAdminDashboard.Click += btnTestAdminDashboard_Click;
+            // 
+            // btnLogout
+            // 
+            btnLogout.BackColor = Color.FromArgb(198, 40, 40);
+            btnLogout.FlatStyle = FlatStyle.Flat;
+            btnLogout.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnLogout.ForeColor = Color.White;
+            btnLogout.Location = new Point(420, 386);
+            btnLogout.Name = "btnLogout";
+            btnLogout.Size = new Size(170, 36);
+            btnLogout.TabIndex = 5;
+            btnLogout.Text = "Đăng xuất / Đổi TK";
+            btnLogout.UseVisualStyleBackColor = false;
+            btnLogout.Click += btnLogout_Click;
             // 
             // FormMain
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             BackColor = Color.FromArgb(248, 250, 252);
-            ClientSize = new Size(640, 370);
-            Controls.Add(btnCheckApi);
-            Controls.Add(lblApiStatus);
+            ClientSize = new Size(640, 438);
+            Controls.Add(btnLogout);
+            Controls.Add(grpRoleTest);
             Controls.Add(btnOpenCustomer);
             Controls.Add(btnOpenCategory);
+            Controls.Add(lblSessionInfo);
             Controls.Add(pnlHeader);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
@@ -134,6 +182,7 @@ namespace MiniSupermarket.WinForms
             Text = "MiniSupermarket - Bảng điều khiển chính";
             Load += FormMain_Load;
             pnlHeader.ResumeLayout(false);
+            grpRoleTest.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -142,9 +191,12 @@ namespace MiniSupermarket.WinForms
         private Panel pnlHeader;
         private Label lblTitle;
         private Label lblSubtitle;
+        private Label lblSessionInfo;
         private Button btnOpenCategory;
         private Button btnOpenCustomer;
-        private Label lblApiStatus;
-        private Button btnCheckApi;
+        private GroupBox grpRoleTest;
+        private Button btnTestStaffPos;
+        private Button btnTestAdminDashboard;
+        private Button btnLogout;
     }
 }
