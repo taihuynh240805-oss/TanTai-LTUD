@@ -69,9 +69,21 @@ namespace MiniSupermarket.WinForms
                         this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
                     }
                 }
-                else
+                else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
+                {
+                    MessageBox.Show(
+                        "Không tìm thấy API đăng nhập (/api/auth/login - 404 Not Found)!\n\n" +
+                        "Nguyên nhân: Cổng 7123 đang chạy bản MiniSupermarket.API cũ của Buổi 1 (nhánh main).\n" +
+                        "Cách khắc phục: Hãy bấm Stop tắt hẳn API cũ đang chạy ngầm, chọn Build -> Rebuild Solution trên nhánh 'buoi-2' rồi nhấn F5 chạy lại cả 2 project!",
+                        "Sai phiên bản Backend đang chạy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
+                else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                 {
                     MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                }
+                else
+                {
+                    MessageBox.Show($"Đăng nhập thất bại (Mã phản hồi HTTP {(int)response.StatusCode})!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
