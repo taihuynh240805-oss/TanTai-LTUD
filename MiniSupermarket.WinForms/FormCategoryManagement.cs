@@ -1,45 +1,58 @@
+using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text.Json;
 using System.Windows.Forms;
 
 namespace MiniSupermarket.WinForms
 {
     public partial class FormCategoryManagement : Form
     {
-        // Khởi tạo HttpClient tĩnh kết nối trực tiếp đến Web API (Cổng https://localhost:7123 khớp với launchSettings.json của API)
-        private static readonly HttpClient _client = new HttpClient(new HttpClientHandler
-        {
-            ServerCertificateCustomValidationCallback = HttpClientHandler.DangerousAcceptAnyServerCertificateValidator
-        })
-        {
-            BaseAddress = new Uri("https://localhost:7123/api/")
-        };
-
         public FormCategoryManagement()
         {
             InitializeComponent();
         }
 
-        // Sự kiện Form vừa bật lên: Tự động tải dữ liệu từ API lên bảng
+        // Cấu hình HttpClient có gắn kèm Bearer Token bảo mật từ SessionManager (Buổi 2)
+        private HttpClient GetAuthenticatedClient()
+        {
+            var client = ApiClientService.CreateRawClient();
+
+            // Đính kèm Token vào Header theo chuẩn Bearer Authentication
+            if (!string.IsNullOrEmpty(SessionManager.JwtToken))
+            {
+                client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", SessionManager.JwtToken);
+            }
+            return client;
+        }
+
+        // Sự kiện Form vừa bật lên: Hiển thị vai trò và tự động tải dữ liệu từ API lên bảng
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
+            this.Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
             await LoadDataAsync();
         }
 
-        // Hàm dùng chung: Gọi API GET lấy danh sách và đổ lên DataGridView
+        // Hàm dùng chung: Gọi API GET lấy danh sách có gắn Bearer Token và đổ lên DataGridView
         private async Task LoadDataAsync()
         {
             try
             {
-                // Gửi request GET tới endpoint "categories", tự động giải tuần tự hóa chuỗi JSON thành List<CategoryDto>
-                var categories = await _client.GetFromJsonAsync<List<CategoryDto>>("categories");
-                dgvCategories.DataSource = categories; // Gán nguồn dữ liệu cho bảng hiển thị
-                FormatGridColumns();
+                using var client = GetAuthenticatedClient();
+                var response = await client.GetAsync("categories");
+                if (response.IsSuccessStatusCode)
+                {
+                    var categories = await response.Content.ReadFromJsonAsync<List<CategoryDto>>();
+                    dgvCategories.DataSource = categories;
+                    FormatGridColumns();
+                }
+                else
+                {
+                    string errorMsg = await ApiClientService.ReadApiErrorMessageAsync(response, "Không thể tải danh sách nhóm hàng!");
+                    MessageBox.Show(errorMsg, "Lỗi quyền truy cập", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                }
             }
             catch (Exception ex)
             {
-                MessageBox.Show("Lỗi kết nối Server (hãy đảm bảo MiniSupermarket.API đang chạy tại cổng 7123):\n" + ex.Message,
-                    "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show("Lỗi quyền truy cập hoặc mất kết nối: " + ex.Message, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
         }
 
@@ -81,28 +94,28 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        // Nút THÊM MỚI (CREATE): Gửi dữ liệu POST lên Web API
+        // Nút THÊM MỚI (CREATE): Gửi dữ liệu POST kèm Bearer Token lên Web API
         private async void btnAdd_Click(object sender, EventArgs e)
         {
             try
             {
+                using var client = GetAuthenticatedClient();
                 var newCat = new
                 {
                     CategoryName = txtCategoryName.Text.Trim(),
                     Description = txtDescription.Text.Trim()
                 };
 
-                // Gửi request POST kèm theo đối tượng dạng JSON
-                var response = await _client.PostAsJsonAsync("categories", newCat);
+                var response = await client.PostAsJsonAsync("categories", newCat);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Thêm mới thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    await LoadDataAsync(); // Tải lại danh sách mới
-                    ClearInputs();         // Xóa sạch ô nhập
+                    await LoadDataAsync();
+                    ClearInputs();
                 }
                 else
                 {
-                    string errorMsg = await ReadApiErrorMessageAsync(response, "Thêm mới thất bại!");
+                    string errorMsg = await ApiClientService.ReadApiErrorMessageAsync(response, "Thêm mới thất bại!");
                     MessageBox.Show(errorMsg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -112,7 +125,7 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        // Nút CẬP NHẬT (UPDATE): Gửi dữ liệu PUT lên Web API theo ID
+        // Nút CẬP NHẬT (UPDATE): Gửi dữ liệu PUT kèm Bearer Token lên Web API theo ID
         private async void btnUpdate_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtId.Text))
@@ -123,6 +136,7 @@ namespace MiniSupermarket.WinForms
 
             try
             {
+                using var client = GetAuthenticatedClient();
                 int id = int.Parse(txtId.Text);
                 var updateCat = new
                 {
@@ -131,8 +145,7 @@ namespace MiniSupermarket.WinForms
                     Description = txtDescription.Text.Trim()
                 };
 
-                // Gửi request PUT kèm ID trên đường dẫn URI
-                var response = await _client.PutAsJsonAsync($"categories/{id}", updateCat);
+                var response = await client.PutAsJsonAsync($"categories/{id}", updateCat);
                 if (response.IsSuccessStatusCode)
                 {
                     MessageBox.Show("Cập nhật thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -141,7 +154,7 @@ namespace MiniSupermarket.WinForms
                 }
                 else
                 {
-                    string errorMsg = await ReadApiErrorMessageAsync(response, "Cập nhật thất bại!");
+                    string errorMsg = await ApiClientService.ReadApiErrorMessageAsync(response, "Cập nhật thất bại!");
                     MessageBox.Show(errorMsg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
@@ -151,7 +164,7 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        // Nút XÓA (DELETE): Gửi request DELETE lên Web API theo ID
+        // Nút XÓA (DELETE): Gửi request DELETE kèm Bearer Token lên Web API theo ID
         private async void btnDelete_Click(object sender, EventArgs e)
         {
             if (string.IsNullOrEmpty(txtId.Text))
@@ -166,7 +179,8 @@ namespace MiniSupermarket.WinForms
             {
                 try
                 {
-                    var response = await _client.DeleteAsync($"categories/{id}");
+                    using var client = GetAuthenticatedClient();
+                    var response = await client.DeleteAsync($"categories/{id}");
                     if (response.IsSuccessStatusCode)
                     {
                         MessageBox.Show("Xóa thành công!", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
@@ -175,7 +189,7 @@ namespace MiniSupermarket.WinForms
                     }
                     else
                     {
-                        string errorMsg = await ReadApiErrorMessageAsync(response, "Xóa thất bại!");
+                        string errorMsg = await ApiClientService.ReadApiErrorMessageAsync(response, "Xóa thất bại!");
                         MessageBox.Show(errorMsg, "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                     }
                 }
@@ -186,20 +200,20 @@ namespace MiniSupermarket.WinForms
             }
         }
 
-        // Nút TÌM KIẾM (SEARCH): Gọi API lọc danh mục theo từ khóa Query String
+        // Nút TÌM KIẾM (SEARCH): Gọi API lọc danh mục kèm Bearer Token
         private async void btnSearch_Click(object sender, EventArgs e)
         {
             string keyword = txtKeyword.Text.Trim();
             if (string.IsNullOrEmpty(keyword))
             {
-                await LoadDataAsync(); // Nếu ô tìm kiếm trống thì tải lại toàn bộ
+                await LoadDataAsync();
                 return;
             }
 
             try
             {
-                // Gọi API dạng: GET /api/categories/search?keyword=abc
-                var result = await _client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
+                using var client = GetAuthenticatedClient();
+                var result = await client.GetFromJsonAsync<List<CategoryDto>>($"categories/search?keyword={Uri.EscapeDataString(keyword)}");
                 dgvCategories.DataSource = result;
                 FormatGridColumns();
             }
@@ -215,23 +229,6 @@ namespace MiniSupermarket.WinForms
             txtId.Text = "";
             txtCategoryName.Text = "";
             txtDescription.Text = "";
-        }
-
-        private static async Task<string> ReadApiErrorMessageAsync(HttpResponseMessage response, string fallback)
-        {
-            try
-            {
-                using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-                if (doc.RootElement.TryGetProperty("message", out var msgProp) && !string.IsNullOrWhiteSpace(msgProp.GetString()))
-                {
-                    return msgProp.GetString()!;
-                }
-            }
-            catch
-            {
-                // Bỏ qua nếu nội dung trả về không phải JSON
-            }
-            return fallback;
         }
     }
 

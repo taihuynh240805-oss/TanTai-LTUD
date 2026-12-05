@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using MiniSupermarket.API.Models;
 
@@ -5,6 +6,7 @@ namespace MiniSupermarket.API.Controllers
 {
     [Route("api/[controller]")] // Định tuyến cơ sở: /api/categories
     [ApiController]
+    [Authorize] // Bắt buộc phải có Token hợp lệ mới gọi được các API trong Controller này
     public class CategoriesController : ControllerBase
     {
         // Dữ liệu mẫu lưu tạm trên bộ nhớ RAM (In-Memory) phục vụ kiểm thử khi chưa có Database
@@ -21,7 +23,6 @@ namespace MiniSupermarket.API.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            // Trả về mã 200 OK kèm theo danh sách JSON
             return Ok(_categories);
         }
 
@@ -32,7 +33,6 @@ namespace MiniSupermarket.API.Controllers
             var cat = _categories.FirstOrDefault(c => c.CategoryId == id);
             if (cat == null)
             {
-                // Trả về mã lỗi 404 nếu không tìm thấy ID tương ứng
                 return NotFound(new { message = "Không tìm thấy nhóm hàng!" });
             }
             return Ok(cat);
@@ -47,7 +47,6 @@ namespace MiniSupermarket.API.Controllers
                 return BadRequest(new { message = "Vui lòng nhập từ khóa!" });
             }
 
-            // Lọc danh sách theo tên chứa từ khóa (không phân biệt chữ hoa/thường)
             var result = _categories
                 .Where(c => c.CategoryName.Contains(keyword, StringComparison.OrdinalIgnoreCase))
                 .ToList();
@@ -64,11 +63,9 @@ namespace MiniSupermarket.API.Controllers
                 return BadRequest(new { message = "Tên không được trống!" });
             }
 
-            // Tự động tăng ID tiếp theo
             newCat.CategoryId = _categories.Count > 0 ? _categories.Max(c => c.CategoryId) + 1 : 1;
             _categories.Add(newCat);
 
-            // Trả về mã 201 Created kèm đường dẫn dẫn tới bản ghi mới tạo
             return CreatedAtAction(nameof(GetById), new { id = newCat.CategoryId }, newCat);
         }
 
@@ -87,11 +84,9 @@ namespace MiniSupermarket.API.Controllers
                 return NotFound(new { message = "Không tìm thấy nhóm hàng cần sửa!" });
             }
 
-            // Cập nhật giá trị mới
             cat.CategoryName = updateCat.CategoryName;
             cat.Description = updateCat.Description;
 
-            // Trả về mã 204 NoContent biểu thị cập nhật thành công nhưng không cần trả về dữ liệu mới
             return NoContent();
         }
 
@@ -107,6 +102,22 @@ namespace MiniSupermarket.API.Controllers
 
             _categories.Remove(cat);
             return NoContent();
+        }
+
+        // 7. Kiểm tra quyền Admin (Chỉ tài khoản có Role = Admin mới được gọi)
+        [HttpGet("admin-dashboard")]
+        [Authorize(Roles = "Admin")]
+        public IActionResult GetAdminDashboard()
+        {
+            return Ok(new { message = "Chào mừng Admin! Bạn có toàn quyền quản trị hệ thống siêu thị mini." });
+        }
+
+        // 8. Kiểm tra quyền chung cho nhân viên (Cả Admin và Cashier đều gọi được)
+        [HttpGet("staff-pos")]
+        [Authorize(Roles = "Admin,Cashier")]
+        public IActionResult GetStaffPos()
+        {
+            return Ok(new { message = "Màn hình POS Thu ngân sẵn sàng phục vụ bán hàng." });
         }
     }
 }
