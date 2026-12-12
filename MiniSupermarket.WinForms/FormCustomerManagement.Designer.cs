@@ -56,7 +56,7 @@ namespace MiniSupermarket.WinForms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(960, 52);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ KHÁCH HÀNG THÂN THIẾT (CUSTOMERS)";
+            lblTitle.Text = "QUẢN LÝ KHÁCH HÀNG THÀNH VIÊN - BÁCH HÓA MINI HỒNG PHÁT";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // grpInput
@@ -328,7 +328,7 @@ namespace MiniSupermarket.WinForms
             MinimumSize = new Size(840, 540);
             Name = "FormCustomerManagement";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản lý Khách hàng thân thiết - MiniSupermarket";
+            Text = "Quản lý Khách hàng - Bách hóa Mini Hồng Phát";
             Load += FormCustomerManagement_Load;
             grpInput.ResumeLayout(false);
             grpInput.PerformLayout();

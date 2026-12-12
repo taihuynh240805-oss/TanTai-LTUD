@@ -24,10 +24,17 @@ namespace MiniSupermarket.WinForms
             return client;
         }
 
-        // Sự kiện Form vừa bật lên: Hiển thị vai trò và tự động tải dữ liệu từ API lên bảng
+        // Sự kiện Form vừa bật lên: Phân quyền giao diện và tự động tải dữ liệu từ SQL Server qua API
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
-            this.Text = $"Quản lý Nhóm hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
+            if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.BackColor = Color.FromArgb(158, 158, 158);
+                btnDelete.Text = "Xóa (Chỉ Admin)";
+            }
+
+            this.Text = $"Quản lý Danh mục Kho - Bách hóa Mini Hồng Phát (Quyền: {SessionManager.CurrentRole})";
             await LoadDataAsync();
         }
 

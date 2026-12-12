@@ -53,7 +53,7 @@ namespace MiniSupermarket.WinForms
             lblTitle.Padding = new Padding(0, 14, 0, 0);
             lblTitle.Size = new Size(640, 50);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "HỆ THỐNG QUẢN LÝ SIÊU THỊ MINI";
+            lblTitle.Text = "BÁCH HÓA MINI HỒNG PHÁT";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblSubtitle
@@ -65,7 +65,7 @@ namespace MiniSupermarket.WinForms
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(640, 42);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Bảo mật JWT & Phân quyền Vai trò (Admin / Cashier) - .NET 8.0";
+            lblSubtitle.Text = "Quản lý Kho & Thanh toán Điện tử | SV: Huỳnh Tấn Tài (2124110167 - CCQ2411E)";
             lblSubtitle.TextAlign = ContentAlignment.TopCenter;
             // 
             // lblSessionInfo
@@ -90,7 +90,7 @@ namespace MiniSupermarket.WinForms
             btnOpenCategory.Name = "btnOpenCategory";
             btnOpenCategory.Size = new Size(540, 56);
             btnOpenCategory.TabIndex = 2;
-            btnOpenCategory.Text = "1. Phân hệ Quản lý Nhóm hàng (Categories)";
+            btnOpenCategory.Text = "1. Quản lý Danh mục Kho hàng (Categories - SQL Server)";
             btnOpenCategory.UseVisualStyleBackColor = false;
             btnOpenCategory.Click += btnOpenCategory_Click;
             // 
@@ -104,7 +104,7 @@ namespace MiniSupermarket.WinForms
             btnOpenCustomer.Name = "btnOpenCustomer";
             btnOpenCustomer.Size = new Size(540, 56);
             btnOpenCustomer.TabIndex = 3;
-            btnOpenCustomer.Text = "2. Phân hệ Quản lý Khách hàng thân thiết (Customers)";
+            btnOpenCustomer.Text = "2. Quản lý Khách hàng thành viên (Customers - SQL Server)";
             btnOpenCustomer.UseVisualStyleBackColor = false;
             btnOpenCustomer.Click += btnOpenCustomer_Click;
             // 
@@ -179,7 +179,7 @@ namespace MiniSupermarket.WinForms
             MaximizeBox = false;
             Name = "FormMain";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "MiniSupermarket - Bảng điều khiển chính";
+            Text = "Bách hóa Mini Hồng Phát - Bảng điều khiển chính";
             Load += FormMain_Load;
             pnlHeader.ResumeLayout(false);
             grpRoleTest.ResumeLayout(false);

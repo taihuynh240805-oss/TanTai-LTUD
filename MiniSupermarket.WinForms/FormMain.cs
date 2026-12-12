@@ -14,10 +14,12 @@ namespace MiniSupermarket.WinForms
         private void FormMain_Load(object sender, EventArgs e)
         {
             string roleDisplay = string.IsNullOrWhiteSpace(SessionManager.CurrentRole) ? "Chưa xác định" : SessionManager.CurrentRole;
-            string userDisplay = string.IsNullOrWhiteSpace(SessionManager.CurrentUsername) ? "N/A" : SessionManager.CurrentUsername;
+            string nameDisplay = !string.IsNullOrWhiteSpace(SessionManager.CurrentFullName)
+                ? SessionManager.CurrentFullName
+                : (string.IsNullOrWhiteSpace(SessionManager.CurrentUsername) ? "N/A" : SessionManager.CurrentUsername);
 
-            lblSessionInfo.Text = $"Tài khoản: {userDisplay}   |   Vai trò hiện tại: {roleDisplay}";
-            this.Text = $"MiniSupermarket - Bảng điều khiển ({roleDisplay})";
+            lblSessionInfo.Text = $"Nhân viên: {nameDisplay}   |   Vai trò: {roleDisplay}";
+            this.Text = $"Bách hóa Mini Hồng Phát - Bảng điều khiển ({roleDisplay})";
         }
 
         private void btnOpenCategory_Click(object sender, EventArgs e)

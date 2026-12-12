@@ -52,7 +52,7 @@ namespace MiniSupermarket.WinForms
             lblTitle.Padding = new Padding(0, 14, 0, 0);
             lblTitle.Size = new Size(460, 48);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "ĐĂNG NHẬP HỆ THỐNG";
+            lblTitle.Text = "BÁCH HÓA MINI HỒNG PHÁT";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // lblSubtitle
@@ -64,7 +64,7 @@ namespace MiniSupermarket.WinForms
             lblSubtitle.Name = "lblSubtitle";
             lblSubtitle.Size = new Size(460, 40);
             lblSubtitle.TabIndex = 1;
-            lblSubtitle.Text = "Hệ thống Quản lý Siêu thị Mini (JWT Authentication)";
+            lblSubtitle.Text = "Quản lý Kho & Thanh toán Điện tử (SQL Server & JWT)";
             lblSubtitle.TextAlign = ContentAlignment.TopCenter;
             // 
             // lblUser
@@ -143,7 +143,7 @@ namespace MiniSupermarket.WinForms
             lblHint.Name = "lblHint";
             lblHint.Size = new Size(400, 24);
             lblHint.TabIndex = 7;
-            lblHint.Text = "Tài khoản mẫu:  admin / 123456   hoặc   cashier / 123456";
+            lblHint.Text = "SQL Users: admin/admin@123 | cashier01/cashier@123 | warehouse01/wh@123";
             lblHint.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // FormLogin
@@ -165,7 +165,7 @@ namespace MiniSupermarket.WinForms
             MaximizeBox = false;
             Name = "FormLogin";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Đăng nhập - MiniSupermarket";
+            Text = "Đăng nhập - Bách hóa Mini Hồng Phát";
             pnlHeader.ResumeLayout(false);
             ResumeLayout(false);
             PerformLayout();

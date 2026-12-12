@@ -18,13 +18,12 @@ namespace MiniSupermarket.WinForms
             txtPass.UseSystemPasswordChar = !chkShowPassword.Checked;
         }
 
-        // Sự kiện khi người dùng bấm nút Đăng nhập
+        // Sự kiện khi người dùng bấm nút Đăng nhập (xác thực trực tiếp từ bảng dbo.Users trên SQL Server)
         private async void btnLogin_Click(object sender, EventArgs e)
         {
             string username = txtUser.Text.Trim();
             string password = txtPass.Text.Trim();
 
-            // Kiểm tra ràng buộc cơ bản phía Client
             if (string.IsNullOrEmpty(username) || string.IsNullOrEmpty(password))
             {
                 MessageBox.Show("Vui lòng nhập đầy đủ tài khoản và mật khẩu!", "Cảnh báo", MessageBoxButtons.OK, MessageBoxIcon.Warning);
@@ -32,28 +31,29 @@ namespace MiniSupermarket.WinForms
             }
 
             btnLogin.Enabled = false;
-            btnLogin.Text = "Đang xác thực...";
+            btnLogin.Text = "Đang xác thực SQL...";
 
             try
             {
-                // Đóng gói dữ liệu gửi lên endpoint POST /api/auth/login
                 var loginData = new { Username = username, Password = password };
                 var response = await _client.PostAsJsonAsync("auth/login", loginData);
 
                 if (response.IsSuccessStatusCode)
                 {
-                    // Đọc chuỗi JSON trả về từ Server khi đăng nhập thành công
                     var jsonString = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(jsonString);
 
-                    // Trích xuất Token và Role lưu vào lớp tĩnh SessionManager dùng chung toàn ứng dụng
                     SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                     SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
                     SessionManager.CurrentUsername = username;
+                    SessionManager.CurrentFullName = doc.RootElement.TryGetProperty("fullName", out var fnProp)
+                        ? fnProp.GetString() ?? username
+                        : username;
 
-                    MessageBox.Show($"Đăng nhập thành công với quyền: {SessionManager.CurrentRole}", "Thông báo", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show(
+                        $"Xin chào: {SessionManager.CurrentFullName}\nĐăng nhập thành công với quyền: {SessionManager.CurrentRole}",
+                        "Bách hóa Mini Hồng Phát", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    // Mở Form điều hướng chính (hỗ trợ cả Quản lý Nhóm hàng, Quản lý Khách hàng & Đăng xuất đổi tài khoản)
                     using var mainForm = new FormMain();
                     this.Hide();
                     mainForm.ShowDialog();
@@ -66,24 +66,35 @@ namespace MiniSupermarket.WinForms
                     }
                     else
                     {
-                        this.Close(); // Đóng hẳn ứng dụng khi form chính tắt
+                        this.Close();
                     }
                 }
                 else if (response.StatusCode == System.Net.HttpStatusCode.NotFound)
                 {
                     MessageBox.Show(
-                        "Không tìm thấy API đăng nhập (/api/auth/login - 404 Not Found)!\n\n" +
-                        "Nguyên nhân: Cổng 7123 đang chạy bản MiniSupermarket.API cũ của Buổi 1 (nhánh main).\n" +
-                        "Cách khắc phục: Hãy bấm Stop tắt hẳn API cũ đang chạy ngầm, chọn Build -> Rebuild Solution trên nhánh 'buoi-2' rồi nhấn F5 chạy lại cả 2 project!",
-                        "Sai phiên bản Backend đang chạy", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        "Không tìm thấy API đăng nhập (/api/auth/login - 404 Not Found)!\n" +
+                        "Hãy kiểm tra lại phiên bản MiniSupermarket.API đang chạy trên cổng 7123.",
+                        "Sai phiên bản Backend", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
                 else if (response.StatusCode == System.Net.HttpStatusCode.Unauthorized)
                 {
-                    MessageBox.Show("Sai tài khoản hoặc mật khẩu!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    string errMsg = "Sai tài khoản hoặc mật khẩu!";
+                    try
+                    {
+                        using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+                        if (doc.RootElement.TryGetProperty("message", out var m) && !string.IsNullOrWhiteSpace(m.GetString()))
+                        {
+                            errMsg = m.GetString()!;
+                        }
+                    }
+                    catch { }
+
+                    MessageBox.Show(errMsg, "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
                 else
                 {
-                    MessageBox.Show($"Đăng nhập thất bại (Mã phản hồi HTTP {(int)response.StatusCode})!", "Đăng nhập thất bại", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    MessageBox.Show($"Đăng nhập thất bại (Mã phản hồi HTTP {(int)response.StatusCode})!\nHãy kiểm tra kết nối SQL Server trong appsettings.json.",
+                        "Lỗi máy chủ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)

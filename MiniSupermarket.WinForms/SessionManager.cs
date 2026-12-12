@@ -14,8 +14,9 @@ namespace MiniSupermarket.WinForms
         // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
 
-        // Lưu tên đăng nhập hiện tại để hiển thị trên giao diện
+        // Lưu tên đăng nhập và họ tên nhân viên từ bảng dbo.Users (SQL Server)
         public static string CurrentUsername { get; set; } = string.Empty;
+        public static string CurrentFullName { get; set; } = string.Empty;
 
         // Xóa sạch phiên làm việc khi đăng xuất
         public static void ClearSession()
@@ -23,6 +24,7 @@ namespace MiniSupermarket.WinForms
             JwtToken = string.Empty;
             CurrentRole = string.Empty;
             CurrentUsername = string.Empty;
+            CurrentFullName = string.Empty;
         }
     }
 

@@ -50,7 +50,7 @@ namespace MiniSupermarket.WinForms
             lblTitle.Name = "lblTitle";
             lblTitle.Size = new Size(880, 52);
             lblTitle.TabIndex = 0;
-            lblTitle.Text = "QUẢN LÝ DANH MỤC NHÓM HÀNG (CATEGORIES)";
+            lblTitle.Text = "QUẢN LÝ DANH MỤC KHO HÀNG - BÁCH HÓA MINI HỒNG PHÁT";
             lblTitle.TextAlign = ContentAlignment.MiddleCenter;
             // 
             // grpInput
@@ -263,7 +263,7 @@ namespace MiniSupermarket.WinForms
             MinimumSize = new Size(760, 500);
             Name = "FormCategoryManagement";
             StartPosition = FormStartPosition.CenterScreen;
-            Text = "Quản lý Nhóm hàng - MiniSupermarket";
+            Text = "Quản lý Danh mục Kho - Bách hóa Mini Hồng Phát";
             Load += FormCategoryManagement_Load;
             grpInput.ResumeLayout(false);
             grpInput.PerformLayout();
