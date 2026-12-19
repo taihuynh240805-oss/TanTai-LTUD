@@ -27,7 +27,7 @@ namespace MiniSupermarket.WinForms
             return client;
         }
 
-        // Tự động phân quyền giao diện, ẩn banner lặp khi nhúng vào FormMainShell và tải danh sách khách hàng
+        // Tự động phân quyền giao diện: Admin toàn quyền (Thêm/Sửa/Xóa), Thu ngân chỉ được Xem & Tìm kiếm khách hàng
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
             if (!TopLevel)
@@ -35,12 +35,21 @@ namespace MiniSupermarket.WinForms
                 lblTitle.Visible = false;
             }
 
-            // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa khách hàng
             if (SessionManager.CurrentRole != "Admin")
             {
+                btnAdd.Enabled = false;
+                btnAdd.BackColor = Color.FromArgb(158, 158, 158);
+                btnUpdate.Enabled = false;
+                btnUpdate.BackColor = Color.FromArgb(158, 158, 158);
                 btnDelete.Enabled = false;
                 btnDelete.BackColor = Color.FromArgb(158, 158, 158);
                 btnDelete.Text = "Xóa (Chỉ Admin)";
+
+                txtCustomerName.ReadOnly = true;
+                txtPhoneNumber.ReadOnly = true;
+                txtAddress.ReadOnly = true;
+                txtRewardPoints.ReadOnly = true;
+                cboMembershipRank.Enabled = false;
             }
 
             this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";

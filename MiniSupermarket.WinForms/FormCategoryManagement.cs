@@ -24,7 +24,7 @@ namespace MiniSupermarket.WinForms
             return client;
         }
 
-        // Sự kiện Form vừa bật lên: Phân quyền giao diện (Admin & Warehouse quản lý danh mục kho) và ẩn banner lặp khi nhúng trong FormMainShell
+        // Sự kiện Form vừa bật lên: Phân quyền giao diện (Admin toàn quyền, Thu ngân / Thủ kho chỉ được Xem & Tìm kiếm)
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
             if (!TopLevel)
@@ -32,11 +32,16 @@ namespace MiniSupermarket.WinForms
                 lblTitle.Visible = false;
             }
 
-            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse")
+            if (SessionManager.CurrentRole != "Admin")
             {
+                btnAdd.Enabled = false;
+                btnAdd.BackColor = Color.FromArgb(158, 158, 158);
+                btnUpdate.Enabled = false;
+                btnUpdate.BackColor = Color.FromArgb(158, 158, 158);
                 btnDelete.Enabled = false;
                 btnDelete.BackColor = Color.FromArgb(158, 158, 158);
-                btnDelete.Text = "Xóa (Kho/Admin)";
+                txtCategoryName.ReadOnly = true;
+                txtDescription.ReadOnly = true;
             }
 
             this.Text = $"Quản lý Danh mục Kho - Bách hóa Mini Hồng Phát (Quyền: {SessionManager.CurrentRole})";

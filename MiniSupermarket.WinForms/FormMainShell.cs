@@ -96,11 +96,11 @@ namespace MiniSupermarket.WinForms
                     break;
 
                 case "CASHIER":
-                    // Thu ngân: Chỉ truy cập màn hình Bán hàng (POS) và Khách hàng thành viên
+                    // Thu ngân: Được bán hàng POS và XEM / TRA CỨU danh mục, sản phẩm, khách hàng (chế độ Read-Only)
                     btnPOS.Visible = true;
+                    btnCategory.Visible = true;
+                    btnProduct.Visible = true;
                     btnCustomer.Visible = true;
-                    btnCategory.Visible = false;
-                    btnProduct.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     break;
@@ -153,26 +153,16 @@ namespace MiniSupermarket.WinForms
             OpenChildForm(new FormPOS(), "HỆ THỐNG QUẦY BÁN HÀNG & THU NGÂN (POS)", btnPOS);
         }
 
-        // 2. Quản lý Danh mục (Admin & Warehouse) - Bảo vệ phân quyền cấp Action
+        // 2. Quản lý / Tra cứu Danh mục (Admin toàn quyền, Warehouse & Cashier được xem)
         private void btnCategory_Click(object sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse")
-            {
-                MessageBox.Show("Bạn không có quyền truy cập phân hệ Quản lý Danh mục Kho!", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                return;
-            }
-            OpenChildForm(new FormCategoryManagement(), "QUẢN LÝ DANH MỤC NHÓM HÀNG", btnCategory);
+            OpenChildForm(new FormCategoryManagement(), "QUẢN LÝ & TRA CỨU DANH MỤC NHÓM HÀNG", btnCategory);
         }
 
-        // 3. Quản lý Sản phẩm & Kho (Admin & Warehouse) - Bảo vệ phân quyền cấp Action
+        // 3. Quản lý / Tra cứu Sản phẩm & Kho (Admin toàn quyền, Warehouse quản kho, Cashier chỉ được xem)
         private void btnProduct_Click(object sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse")
-            {
-                MessageBox.Show("Bạn không có quyền truy cập phân hệ Quản lý Sản phẩm & Kho hàng!", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Stop);
-                return;
-            }
-            OpenChildForm(new FormProductManagement(), "QUẢN LÝ THÔNG TIN SẢN PHẨM & KHO HÀNG", btnProduct);
+            OpenChildForm(new FormProductManagement(), "QUẢN LÝ & TRA CỨU SẢN PHẨM KHO HÀNG", btnProduct);
         }
 
         // 4. Quản lý Khách hàng (Admin & Cashier) - Bảo vệ phân quyền cấp Action

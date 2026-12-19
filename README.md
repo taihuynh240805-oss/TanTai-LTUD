@@ -38,9 +38,9 @@ Hệ thống áp dụng **phân quyền đa tầng (Defense-in-Depth)**:
 
 | Vai trò (`Role`) | Tài khoản kiểm thử (MK: `123456`) | Màn hình mở mặc định | Các phân hệ được cấp phép | Chức năng bị ngăn chặn tuyệt đối |
 | :--- | :--- | :--- | :--- | :--- |
-| **`Admin`** | `admin01`, `admin02`, `supervisor` | `FormCategoryManagement` | Đủ cả **6 phân hệ**: POS, Danh mục, Sản phẩm, Khách hàng, Báo cáo KPI, Quản trị Tài khoản | Toàn quyền hệ thống |
-| **`Cashier`** *(Thu ngân)* | `cashier01` -> `cashier06` | **`FormPOS`** | **2 phân hệ**: `🛒 Bán hàng (POS)`, `👥 Quản lý Khách hàng` *(khóa nút Xóa KH)* | Quản lý kho/sản phẩm, Danh mục, Báo cáo doanh thu, Quản trị tài khoản |
-| **`Warehouse`** *(Thủ kho)* | `ware01` -> `ware05` | **`FormProductManagement`** | **2 phân hệ**: `📦 Quản lý Sản phẩm`, `📁 Quản lý Danh mục` | Bán hàng POS, Quản lý khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
+| **`Admin`** | `admin01`, `admin02`, `supervisor` | `FormCategoryManagement` | **Toàn quyền cả 6 phân hệ**: Xem / Thêm / Sửa / Xóa toàn bộ Danh mục, Sản phẩm, Khách hàng, Bán hàng POS, Báo cáo KPI, Quản trị Tài khoản | Không bị chặn (Toàn quyền hệ thống) |
+| **`Cashier`** *(Thu ngân)* | `cashier01` -> `cashier06` | **`FormPOS`** | Bán hàng tại quầy POS + **Chỉ được Xem / Tra cứu (Read-Only)** Danh mục, Sản phẩm tồn kho và Khách hàng *(khóa toàn bộ nút Thêm / Sửa / Xóa)* | Cấm Thêm/Sửa/Xóa dữ liệu danh mục/kho/khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
+| **`Warehouse`** *(Thủ kho)* | `ware01` -> `ware05` | **`FormProductManagement`** | Quản lý nhập/cập nhật Sản phẩm tồn kho & Xem Danh mục *(khóa nút Xóa)* | Bán hàng POS, Quản lý khách hàng, Báo cáo doanh thu, Quản trị tài khoản |
 
 ---
 

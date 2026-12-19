@@ -56,8 +56,9 @@ namespace MiniSupermarket.API.Controllers
             return Ok(result);
         }
 
-        // 4. CREATE: Thêm mới khách hàng thành viên vào CSDL SQL Server (POST /api/customers)
+        // 4. CREATE: Chỉ Admin mới được phép thêm mới khách hàng thành viên (Thu ngân chỉ có quyền Xem / Tra cứu)
         [HttpPost]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Create([FromBody] Customer newCustomer)
         {
             if (!ModelState.IsValid)
@@ -78,8 +79,9 @@ namespace MiniSupermarket.API.Controllers
             return CreatedAtAction(nameof(GetById), new { id = newCustomer.CustomerId }, newCustomer);
         }
 
-        // 5. UPDATE: Cập nhật thông tin và hạng thẻ của khách hàng vào SQL Server (PUT /api/customers/{id})
+        // 5. UPDATE: Chỉ Admin mới được phép sửa thông tin và hạng thẻ khách hàng (Thu ngân chỉ được Xem)
         [HttpPut("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Update(int id, [FromBody] Customer updateCustomer)
         {
             if (!ModelState.IsValid)

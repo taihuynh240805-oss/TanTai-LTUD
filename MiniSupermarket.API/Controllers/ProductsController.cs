@@ -224,9 +224,9 @@ namespace MiniSupermarket.API.Controllers
             return NoContent();
         }
 
-        // 8. DELETE: Xóa sản phẩm khỏi kho (Admin và Warehouse)
+        // 8. DELETE: Chỉ Admin mới có quyền xóa sản phẩm khỏi kho
         [HttpDelete("{id:int}")]
-        [Authorize(Roles = "Admin,Warehouse")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> Delete(int id)
         {
             var product = await _context.Products.FindAsync(id);

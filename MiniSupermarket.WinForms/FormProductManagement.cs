@@ -17,6 +17,28 @@ namespace MiniSupermarket.WinForms
 
         private async void FormProductManagement_Load(object sender, EventArgs e)
         {
+            // Phân quyền giao diện: Admin toàn quyền; Thủ kho không được Xóa SP; Thu ngân chỉ được Xem & Tra cứu tồn kho
+            if (SessionManager.CurrentRole == "Cashier")
+            {
+                btnAdd.Enabled = false;
+                btnAdd.BackColor = Color.FromArgb(158, 158, 158);
+                btnUpdate.Enabled = false;
+                btnUpdate.BackColor = Color.FromArgb(158, 158, 158);
+                btnDelete.Enabled = false;
+                btnDelete.BackColor = Color.FromArgb(158, 158, 158);
+
+                txtBarcode.ReadOnly = true;
+                txtProductName.ReadOnly = true;
+                nudPrice.Enabled = false;
+                nudStock.Enabled = false;
+                cboCategory.Enabled = false;
+            }
+            else if (SessionManager.CurrentRole != "Admin")
+            {
+                btnDelete.Enabled = false;
+                btnDelete.BackColor = Color.FromArgb(158, 158, 158);
+            }
+
             await LoadCategoriesToComboAsync();
             _isFilterReady = true;
             await LoadProductsAsync();
