@@ -92,7 +92,7 @@ builder.Services.AddSwaggerGen(options =>
 
 var app = builder.Build();
 
-// Tự động áp dụng EF Core Migrations & Seed Data xuống SQL Server ngay khi khởi chạy nếu CSDL chưa tạo
+// Tự động áp dụng EF Core Migrations & đồng bộ tài khoản RBAC Buổi 4 ngay khi khởi chạy
 using (var scope = app.Services.CreateScope())
 {
     var logger = scope.ServiceProvider.GetRequiredService<ILogger<Program>>();
@@ -100,6 +100,44 @@ using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<SupermarketDbContext>();
         db.Database.Migrate();
+
+        // Đảm bảo CSDL đã tồn tại từ Buổi 3 cũng có sẵn các tài khoản chuẩn Buổi 4 (admin01, ware01, cashier01 / 123456)
+        if (!db.Users.Any(u => u.Username == "admin01"))
+        {
+            db.Users.Add(new MiniSupermarket.API.Models.User
+            {
+                Username = "admin01",
+                PasswordHash = "123456",
+                FullName = "Huỳnh Tấn Tài (Quản Trị Hồng Phát)",
+                Role = "Admin",
+                IsActive = true
+            });
+        }
+        if (!db.Users.Any(u => u.Username == "ware01"))
+        {
+            db.Users.Add(new MiniSupermarket.API.Models.User
+            {
+                Username = "ware01",
+                PasswordHash = "123456",
+                FullName = "Ngô Quản Kho Hồng Phát",
+                Role = "Warehouse",
+                IsActive = true
+            });
+        }
+        var cashier01 = db.Users.FirstOrDefault(u => u.Username == "cashier01");
+        if (cashier01 == null)
+        {
+            db.Users.Add(new MiniSupermarket.API.Models.User
+            {
+                Username = "cashier01",
+                PasswordHash = "123456",
+                FullName = "Lê Thu Ngân",
+                Role = "Cashier",
+                IsActive = true
+            });
+        }
+        db.SaveChanges();
+
         logger.LogInformation("Đã kết nối và đồng bộ CSDL SQL Server (TanTai_HongPhatMiniDb) thành công.");
     }
     catch (Exception ex)

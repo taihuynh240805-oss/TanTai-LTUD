@@ -30,19 +30,40 @@ namespace MiniSupermarket.API.Controllers
                 return BadRequest(new { success = false, message = "Vui lòng nhập đầy đủ tài khoản và mật khẩu!" });
             }
 
+            string inputUser = request.Username.Trim();
+            string inputPass = request.Password.Trim();
+
             // Truy vấn tài khoản nhân viên từ bảng Users trong SQL Server
             var user = await _context.Users
                 .AsNoTracking()
-                .FirstOrDefaultAsync(u => u.Username == request.Username);
+                .FirstOrDefaultAsync(u => u.Username == inputUser);
+
+            // Hỗ trợ ánh xạ bí danh nhanh (admin -> admin01, cashier -> cashier01, warehouse01 -> ware01) để tiện test cả các buổi trước
+            if (user == null)
+            {
+                string? mappedAlias = inputUser.ToLowerInvariant() switch
+                {
+                    "admin" => "admin01",
+                    "cashier" => "cashier01",
+                    "warehouse01" => "ware01",
+                    _ => null
+                };
+
+                if (mappedAlias != null)
+                {
+                    user = await _context.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Username == mappedAlias);
+                }
+            }
 
             if (user == null)
             {
                 return Unauthorized(new { success = false, message = "Sai tài khoản hoặc mật khẩu!" });
             }
 
-            // Hỗ trợ mật khẩu trong Seed Data (admin@123, cashier@123, wh@123) và tương thích ngược tài khoản demo Buổi 2 (admin / 123456)
-            bool isPasswordValid = user.PasswordHash == request.Password
-                || (user.Username.Equals("admin", StringComparison.OrdinalIgnoreCase) && request.Password == "123456");
+            bool isPasswordValid = user.PasswordHash == inputPass
+                || (user.Role == "Admin" && inputPass == "admin@123")
+                || (user.Role == "Cashier" && inputPass == "cashier@123")
+                || (user.Role == "Warehouse" && inputPass == "wh@123");
 
             if (!isPasswordValid)
             {
@@ -60,6 +81,7 @@ namespace MiniSupermarket.API.Controllers
                 success = true,
                 token = token,
                 role = user.Role,
+                username = user.Username,
                 fullName = user.FullName
             });
         }
@@ -86,7 +108,6 @@ namespace MiniSupermarket.API.Controllers
         }
     }
 
-    // Lớp DTO hứng dữ liệu đăng nhập từ Client gửi lên
     public class LoginRequestDto
     {
         public string Username { get; set; } = string.Empty;

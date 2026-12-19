@@ -27,9 +27,14 @@ namespace MiniSupermarket.WinForms
             return client;
         }
 
-        // Tự động phân quyền giao diện và tải danh sách khách hàng khi mở Form
+        // Tự động phân quyền giao diện, ẩn banner lặp khi nhúng vào FormMainShell và tải danh sách khách hàng
         private async void FormCustomerManagement_Load(object sender, EventArgs e)
         {
+            if (!TopLevel)
+            {
+                lblTitle.Visible = false;
+            }
+
             // Phân quyền giao diện: Chỉ Admin mới được phép thao tác nút Xóa khách hàng
             if (SessionManager.CurrentRole != "Admin")
             {
@@ -38,7 +43,6 @@ namespace MiniSupermarket.WinForms
                 btnDelete.Text = "Xóa (Chỉ Admin)";
             }
 
-            // Hiển thị thông tin vai trò đang đăng nhập trên tiêu đề Form
             this.Text = $"Quản lý Khách hàng - Quyền hiện tại: {SessionManager.CurrentRole}";
 
             await LoadCustomersAsync();

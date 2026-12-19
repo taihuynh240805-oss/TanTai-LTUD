@@ -187,21 +187,21 @@ namespace MiniSupermarket.API.Migrations
                 columns: new[] { "UserId", "Username", "PasswordHash", "FullName", "Role", "IsActive" },
                 values: new object[,]
                 {
-                    { 1, "admin", "admin@123", "Huỳnh Tấn Tài (Quản Trị Hồng Phát)", "Admin", true },
-                    { 2, "manager01", "manager@123", "Trần Cửa Hàng Trưởng", "Admin", true },
-                    { 3, "cashier01", "cashier@123", "Lê Thu Ngân 1", "Cashier", true },
-                    { 4, "cashier02", "cashier@123", "Phạm Thu Ngân 2", "Cashier", true },
-                    { 5, "cashier03", "cashier@123", "Hoàng Thu Ngân 3", "Cashier", true },
-                    { 6, "cashier04", "cashier@123", "Vũ Thu Ngân 4", "Cashier", true },
-                    { 7, "cashier05", "cashier@123", "Đỗ Thu Ngân 5", "Cashier", true },
-                    { 8, "cashier06", "cashier@123", "Ngô Thu Ngân 6", "Cashier", true },
-                    { 9, "cashier07", "cashier@123", "Bùi Thu Ngân 7", "Cashier", true },
-                    { 10, "warehouse01", "wh@123", "Đặng Thủ Kho Hồng Phát 1", "Warehouse", true },
-                    { 11, "warehouse02", "wh@123", "Trương Thủ Kho Hồng Phát 2", "Warehouse", true },
-                    { 12, "warehouse03", "wh@123", "Lý Kiểm Kê Kho", "Warehouse", true },
-                    { 13, "cashier08", "cashier@123", "Mai Thu Ngân 8", "Cashier", true },
-                    { 14, "cashier", "123456", "Dương Thu Ngân Ca Chính", "Cashier", true },
-                    { 15, "staff_lock", "lock@123", "Hồ Nhân Viên Nghỉ Việc", "Cashier", false }
+                    { 1, "admin01", "123456", "Huỳnh Tấn Tài (Quản Trị Hồng Phát)", "Admin", true },
+                    { 2, "admin02", "123456", "Trần Giám Đốc", "Admin", true },
+                    { 3, "cashier01", "123456", "Lê Thu Ngân", "Cashier", true },
+                    { 4, "cashier02", "123456", "Phạm Bán Hàng", "Cashier", true },
+                    { 5, "cashier03", "123456", "Hoàng Thu Ngân", "Cashier", true },
+                    { 6, "cashier04", "123456", "Vũ Thị Quầy", "Cashier", true },
+                    { 7, "cashier05", "123456", "Đỗ Bán Lẻ", "Cashier", true },
+                    { 8, "ware01", "123456", "Ngô Quản Kho Hồng Phát", "Warehouse", true },
+                    { 9, "ware02", "123456", "Bùi Kiểm Kê", "Warehouse", true },
+                    { 10, "ware03", "123456", "Dương Thủ Kho", "Warehouse", true },
+                    { 11, "ware04", "123456", "Lý Nhập Hàng", "Warehouse", true },
+                    { 12, "admin_backup", "123456", "Đặng Hỗ Trợ", "Admin", true },
+                    { 13, "cashier06", "123456", "Hồ Ca Chiều", "Cashier", true },
+                    { 14, "ware05", "123456", "Trương Vận Chuyển", "Warehouse", true },
+                    { 15, "supervisor", "123456", "Mai Giám Sát", "Admin", true }
                 });
 
             migrationBuilder.InsertData(

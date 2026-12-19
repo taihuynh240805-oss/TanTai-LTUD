@@ -8,10 +8,20 @@ namespace MiniSupermarket.WinForms
     // Lớp tĩnh lưu trữ phiên làm việc (Token & Vai trò) dùng chung cho toàn bộ các Form
     public static class SessionManager
     {
-        // Lưu trữ JWT Token nhận từ Server sau khi đăng nhập thành công
-        public static string JwtToken { get; set; } = string.Empty;
+        private static string _jwtToken = string.Empty;
 
-        // Lưu trữ vai trò người dùng (Admin / Cashier) để phân quyền giao diện
+        // Lưu trữ JWT Token nhận từ Server sau khi đăng nhập thành công (tự động đồng bộ vào ApiClientService.Client)
+        public static string JwtToken
+        {
+            get => _jwtToken;
+            set
+            {
+                _jwtToken = value ?? string.Empty;
+                ApiClientService.RefreshBearerToken(_jwtToken);
+            }
+        }
+
+        // Lưu trữ vai trò người dùng (Admin / Cashier / Warehouse) để phân quyền giao diện
         public static string CurrentRole { get; set; } = string.Empty;
 
         // Lưu tên đăng nhập và họ tên nhân viên từ bảng dbo.Users (SQL Server)
@@ -33,7 +43,29 @@ namespace MiniSupermarket.WinForms
     {
         public const string BaseApiUrl = "https://localhost:7123/api/";
 
-        private static readonly HttpClient _client = CreateRawClient();
+        private static readonly HttpClient _sharedClient = CreateRawClient();
+
+        // HttpClient dùng chung đã tự động gắn Bearer Token (phục vụ các Form con của Buổi 4)
+        public static HttpClient Client
+        {
+            get
+            {
+                RefreshBearerToken(SessionManager.JwtToken);
+                return _sharedClient;
+            }
+        }
+
+        public static void RefreshBearerToken(string token)
+        {
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                _sharedClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            }
+            else
+            {
+                _sharedClient.DefaultRequestHeaders.Authorization = null;
+            }
+        }
 
         public static HttpClient CreateRawClient()
         {
@@ -60,7 +92,7 @@ namespace MiniSupermarket.WinForms
         public static async Task<bool> LoginAsync(string username, string password)
         {
             var loginObj = new { Username = username, Password = password };
-            var response = await _client.PostAsJsonAsync("auth/login", loginObj);
+            var response = await _sharedClient.PostAsJsonAsync("auth/login", loginObj);
 
             if (response.IsSuccessStatusCode)
             {
@@ -68,7 +100,12 @@ namespace MiniSupermarket.WinForms
                 using var doc = JsonDocument.Parse(jsonString);
                 SessionManager.JwtToken = doc.RootElement.GetProperty("token").GetString() ?? string.Empty;
                 SessionManager.CurrentRole = doc.RootElement.GetProperty("role").GetString() ?? string.Empty;
-                SessionManager.CurrentUsername = username;
+                SessionManager.CurrentUsername = doc.RootElement.TryGetProperty("username", out var uProp)
+                    ? uProp.GetString() ?? username
+                    : username;
+                SessionManager.CurrentFullName = doc.RootElement.TryGetProperty("fullName", out var fnProp)
+                    ? fnProp.GetString() ?? username
+                    : username;
                 return true;
             }
             return false;
@@ -96,7 +133,7 @@ namespace MiniSupermarket.WinForms
             throw new Exception("Lỗi khi gọi dữ liệu từ Server.");
         }
 
-        // Hàm phụ trợ: Đọc thông báo lỗi chi tiết từ Web API (bao gồm cả lỗi Data Annotations 400, 401, 403, 409)
+        // Hàm phụ trợ: Đọc thông báo lỗi chi tiết từ Web API (400, 401, 403, 404, 409)
         public static async Task<string> ReadApiErrorMessageAsync(HttpResponseMessage response, string fallback)
         {
             if (response.StatusCode == HttpStatusCode.Unauthorized)
@@ -106,7 +143,7 @@ namespace MiniSupermarket.WinForms
 
             if (response.StatusCode == HttpStatusCode.Forbidden)
             {
-                return "Bạn không có quyền thực hiện thao tác này (403 Forbidden - Chỉ dành cho Admin)!";
+                return "Bạn không có quyền thực hiện thao tác này (403 Forbidden)!";
             }
 
             try
@@ -116,7 +153,6 @@ namespace MiniSupermarket.WinForms
                 {
                     using var doc = JsonDocument.Parse(raw);
 
-                    // 1. Trích xuất thông báo lỗi từ Data Annotations (ValidationProblemDetails: {"errors": {...}})
                     if (doc.RootElement.TryGetProperty("errors", out var errorsElement) && errorsElement.ValueKind == JsonValueKind.Object)
                     {
                         var messages = new List<string>();
@@ -141,7 +177,6 @@ namespace MiniSupermarket.WinForms
                         }
                     }
 
-                    // 2. Trích xuất thông báo lỗi nghiệp vụ tùy chỉnh ({"message": "..."})
                     if (doc.RootElement.TryGetProperty("message", out var msgProp) && !string.IsNullOrWhiteSpace(msgProp.GetString()))
                     {
                         return msgProp.GetString()!;

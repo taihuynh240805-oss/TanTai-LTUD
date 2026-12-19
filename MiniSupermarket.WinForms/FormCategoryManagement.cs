@@ -24,14 +24,19 @@ namespace MiniSupermarket.WinForms
             return client;
         }
 
-        // Sự kiện Form vừa bật lên: Phân quyền giao diện và tự động tải dữ liệu từ SQL Server qua API
+        // Sự kiện Form vừa bật lên: Phân quyền giao diện (Admin & Warehouse quản lý danh mục kho) và ẩn banner lặp khi nhúng trong FormMainShell
         private async void FormCategoryManagement_Load(object sender, EventArgs e)
         {
-            if (SessionManager.CurrentRole != "Admin")
+            if (!TopLevel)
+            {
+                lblTitle.Visible = false;
+            }
+
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Warehouse")
             {
                 btnDelete.Enabled = false;
                 btnDelete.BackColor = Color.FromArgb(158, 158, 158);
-                btnDelete.Text = "Xóa (Chỉ Admin)";
+                btnDelete.Text = "Xóa (Kho/Admin)";
             }
 
             this.Text = $"Quản lý Danh mục Kho - Bách hóa Mini Hồng Phát (Quyền: {SessionManager.CurrentRole})";

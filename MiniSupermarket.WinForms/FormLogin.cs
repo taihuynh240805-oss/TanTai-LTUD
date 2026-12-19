@@ -54,11 +54,12 @@ namespace MiniSupermarket.WinForms
                         $"Xin chào: {SessionManager.CurrentFullName}\nĐăng nhập thành công với quyền: {SessionManager.CurrentRole}",
                         "Bách hóa Mini Hồng Phát", MessageBoxButtons.OK, MessageBoxIcon.Information);
 
-                    using var mainForm = new FormMain();
+                    // Mở khung điều khiển trung tâm FormMainShell (Single-Form Shell Architecture - Buổi 4)
+                    using var mainShell = new FormMainShell();
                     this.Hide();
-                    mainForm.ShowDialog();
+                    mainShell.ShowDialog();
 
-                    if (mainForm.IsLoggedOut)
+                    if (mainShell.IsLoggedOut)
                     {
                         txtPass.Text = string.Empty;
                         this.Show();
