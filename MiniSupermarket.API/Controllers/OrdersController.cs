@@ -22,7 +22,7 @@ namespace MiniSupermarket.API.Controllers
         // Cho phép Admin và Cashier thực hiện thanh toán, tự động trừ tồn kho và cộng điểm khách hàng
         [HttpPost("checkout")]
         [Authorize(Roles = "Admin,Cashier")]
-        public async Task<IActionResult> Checkout([FromBody] CheckoutRequestDto request)
+        public async Task<IActionResult> Checkout([FromBody] EfOrderCheckoutRequestDto request)
         {
             if (request.Items == null || request.Items.Count == 0)
             {
@@ -222,14 +222,14 @@ namespace MiniSupermarket.API.Controllers
         }
     }
 
-    public class CheckoutRequestDto
+    public class EfOrderCheckoutRequestDto
     {
         public string CashierUsername { get; set; } = string.Empty;
         public string? CustomerPhone { get; set; }
-        public List<CheckoutItemDto> Items { get; set; } = new();
+        public List<EfOrderCheckoutItemDto> Items { get; set; } = new();
     }
 
-    public class CheckoutItemDto
+    public class EfOrderCheckoutItemDto
     {
         public int ProductId { get; set; }
         public int Quantity { get; set; }

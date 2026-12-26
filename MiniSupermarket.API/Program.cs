@@ -169,7 +169,58 @@ using (var scope = app.Services.CreateScope())
 
         db.SaveChanges();
 
-        logger.LogInformation("Đã kết nối và đồng bộ CSDL SQL Server (TanTai_HongPhatMiniDb) thành công.");
+        // Tự động khởi tạo 3 Stored Procedures của Buổi 5 (Tiết 3) để không bao giờ bị lỗi thiếu SP trên máy phòng thực hành
+        db.Database.ExecuteSqlRaw(@"
+            CREATE OR ALTER PROCEDURE sp_GetRevenueByCashier
+            AS
+            BEGIN
+                SET NOCOUNT ON;
+                SELECT
+                    CashierUsername,
+                    COUNT(OrderId) AS TotalOrders,
+                    SUM(FinalAmount) AS TotalRevenue,
+                    SUM(RewardPoints) AS TotalPointsAwarded
+                FROM Orders
+                GROUP BY CashierUsername
+                ORDER BY TotalRevenue DESC;
+            END");
+
+        db.Database.ExecuteSqlRaw(@"
+            CREATE OR ALTER PROCEDURE sp_GetRevenueByDateRange
+                @FromDate DATETIME,
+                @ToDate DATETIME
+            AS
+            BEGIN
+                SET NOCOUNT ON;
+                SELECT
+                    CashierUsername,
+                    COUNT(OrderId) AS TotalOrders,
+                    SUM(FinalAmount) AS TotalRevenue,
+                    SUM(RewardPoints) AS TotalPointsAwarded
+                FROM Orders
+                WHERE CreatedDate >= @FromDate AND CreatedDate <= @ToDate
+                GROUP BY CashierUsername
+                ORDER BY TotalRevenue DESC;
+            END");
+
+        db.Database.ExecuteSqlRaw(@"
+            CREATE OR ALTER PROCEDURE sp_GetTop5SellingProducts
+            AS
+            BEGIN
+                SET NOCOUNT ON;
+                SELECT TOP 5
+                    p.ProductId,
+                    p.Barcode,
+                    p.ProductName,
+                    SUM(od.Quantity) AS TotalQuantitySold,
+                    SUM(od.LineTotal) AS TotalRevenue
+                FROM OrderDetails od
+                INNER JOIN Products p ON od.ProductId = p.ProductId
+                GROUP BY p.ProductId, p.Barcode, p.ProductName
+                ORDER BY TotalQuantitySold DESC, TotalRevenue DESC;
+            END");
+
+        logger.LogInformation("Đã kết nối SQL Server, đồng bộ dữ liệu và khởi tạo đủ 3 Stored Procedures Buổi 5 thành công.");
     }
     catch (Exception ex)
     {

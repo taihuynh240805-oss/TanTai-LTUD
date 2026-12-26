@@ -1,0 +1,57 @@
+using System;
+using Microsoft.Data.SqlClient;
+
+namespace Lab05_Tiet1_AdoNet.Exercises
+{
+    public static class Bai3_DocDanhSach_DataReader
+    {
+        public static void Run(string connString)
+        {
+            Console.WriteLine("=== BÀI 3: DUYỆT DANH SÁCH SẢN PHẨM (SqlDataReader - Forward-Only) ===");
+
+            using (SqlConnection connection = new SqlConnection(connString))
+            {
+                try
+                {
+                    string query = @"SELECT ProductId, Barcode, ProductName, Price, StockQuantity
+                                     FROM Products
+                                     ORDER BY ProductId ASC";
+
+                    using (SqlCommand command = new SqlCommand(query, connection))
+                    {
+                        connection.Open();
+
+                        // SqlDataReader cần connection mở trong suốt quá trình đọc
+                        using (SqlDataReader reader = command.ExecuteReader())
+                        {
+                            Console.WriteLine(new string('-', 95));
+                            Console.WriteLine($"{"MÃ SP",-6} | {"MÃ VẠCH",-14} | {"TÊN SẢN PHẨM",-40} | {"ĐƠN GIÁ",12} | {"TỒN",6}");
+                            Console.WriteLine(new string('-', 95));
+
+                            int count = 0;
+                            while (reader.Read()) // Tiến từng dòng một chiều từ đầu đến cuối
+                            {
+                                count++;
+                                int id = reader.GetInt32(reader.GetOrdinal("ProductId"));
+                                string barcode = reader["Barcode"] == DBNull.Value ? "" : reader["Barcode"].ToString()!;
+                                string name = reader["ProductName"] == DBNull.Value ? "" : reader["ProductName"].ToString()!;
+                                if (name.Length > 40) name = name.Substring(0, 37) + "...";
+                                decimal price = reader["Price"] == DBNull.Value ? 0m : Convert.ToDecimal(reader["Price"]);
+                                int stock = reader["StockQuantity"] == DBNull.Value ? 0 : Convert.ToInt32(reader["StockQuantity"]);
+
+                                Console.WriteLine($"{id,-6} | {barcode,-14} | {name,-40} | {price,12:N0} | {stock,6}");
+                            }
+
+                            Console.WriteLine(new string('-', 95));
+                            Console.WriteLine($"-> Đã đọc thành công {count} mặt hàng trong kho.");
+                        }
+                    }
+                }
+                catch (SqlException ex)
+                {
+                    Console.WriteLine($"[LỖI SQL]: {ex.Message}");
+                }
+            }
+        }
+    }
+}

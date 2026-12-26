@@ -19,6 +19,9 @@ namespace MiniSupermarket.WinForms
         private void InitializeComponent()
         {
             pnlFilterBar = new Panel();
+            btnCancelOrder = new Button();
+            btnTop5Sp = new Button();
+            btnCashierSp = new Button();
             btnSampleDate = new Button();
             btnRunReport = new Button();
             dtpReportDate = new DateTimePicker();
@@ -48,6 +51,9 @@ namespace MiniSupermarket.WinForms
             // pnlFilterBar
             // 
             pnlFilterBar.BackColor = Color.White;
+            pnlFilterBar.Controls.Add(btnCancelOrder);
+            pnlFilterBar.Controls.Add(btnTop5Sp);
+            pnlFilterBar.Controls.Add(btnCashierSp);
             pnlFilterBar.Controls.Add(btnSampleDate);
             pnlFilterBar.Controls.Add(btnRunReport);
             pnlFilterBar.Controls.Add(dtpReportDate);
@@ -61,21 +67,21 @@ namespace MiniSupermarket.WinForms
             // lblPickDate
             // 
             lblPickDate.AutoSize = true;
-            lblPickDate.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblPickDate.Location = new Point(18, 20);
+            lblPickDate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            lblPickDate.Location = new Point(12, 21);
             lblPickDate.Name = "lblPickDate";
-            lblPickDate.Size = new Size(158, 19);
+            lblPickDate.Size = new Size(76, 17);
             lblPickDate.TabIndex = 0;
-            lblPickDate.Text = "Chọn ngày xem báo cáo:";
+            lblPickDate.Text = "Chọn ngày:";
             // 
             // dtpReportDate
             // 
             dtpReportDate.CustomFormat = "dd/MM/yyyy";
-            dtpReportDate.Font = new Font("Segoe UI", 10.5F);
+            dtpReportDate.Font = new Font("Segoe UI", 10F);
             dtpReportDate.Format = DateTimePickerFormat.Custom;
-            dtpReportDate.Location = new Point(188, 16);
+            dtpReportDate.Location = new Point(94, 17);
             dtpReportDate.Name = "dtpReportDate";
-            dtpReportDate.Size = new Size(170, 26);
+            dtpReportDate.Size = new Size(118, 25);
             dtpReportDate.TabIndex = 1;
             // 
             // btnRunReport
@@ -83,13 +89,13 @@ namespace MiniSupermarket.WinForms
             btnRunReport.BackColor = Color.FromArgb(25, 118, 210);
             btnRunReport.FlatAppearance.BorderSize = 0;
             btnRunReport.FlatStyle = FlatStyle.Flat;
-            btnRunReport.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+            btnRunReport.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnRunReport.ForeColor = Color.White;
-            btnRunReport.Location = new Point(374, 13);
+            btnRunReport.Location = new Point(220, 14);
             btnRunReport.Name = "btnRunReport";
-            btnRunReport.Size = new Size(150, 34);
+            btnRunReport.Size = new Size(118, 34);
             btnRunReport.TabIndex = 2;
-            btnRunReport.Text = "📊 Xem báo cáo";
+            btnRunReport.Text = "📊 Xem ngày";
             btnRunReport.UseVisualStyleBackColor = false;
             btnRunReport.Click += btnRunReport_Click;
             // 
@@ -98,15 +104,60 @@ namespace MiniSupermarket.WinForms
             btnSampleDate.BackColor = Color.FromArgb(69, 90, 100);
             btnSampleDate.FlatAppearance.BorderSize = 0;
             btnSampleDate.FlatStyle = FlatStyle.Flat;
-            btnSampleDate.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
+            btnSampleDate.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
             btnSampleDate.ForeColor = Color.White;
-            btnSampleDate.Location = new Point(538, 13);
+            btnSampleDate.Location = new Point(344, 14);
             btnSampleDate.Name = "btnSampleDate";
-            btnSampleDate.Size = new Size(230, 34);
+            btnSampleDate.Size = new Size(132, 34);
             btnSampleDate.TabIndex = 3;
-            btnSampleDate.Text = "Xem ngày mẫu (01/10/2026)";
+            btnSampleDate.Text = "Mẫu 01/10/2026";
             btnSampleDate.UseVisualStyleBackColor = false;
             btnSampleDate.Click += btnSampleDate_Click;
+            // 
+            // btnCashierSp
+            // 
+            btnCashierSp.BackColor = Color.FromArgb(0, 121, 107);
+            btnCashierSp.FlatAppearance.BorderSize = 0;
+            btnCashierSp.FlatStyle = FlatStyle.Flat;
+            btnCashierSp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCashierSp.ForeColor = Color.White;
+            btnCashierSp.Location = new Point(482, 14);
+            btnCashierSp.Name = "btnCashierSp";
+            btnCashierSp.Size = new Size(184, 34);
+            btnCashierSp.TabIndex = 4;
+            btnCashierSp.Text = "👤 Doanh thu Thu ngân (SP)";
+            btnCashierSp.UseVisualStyleBackColor = false;
+            btnCashierSp.Click += btnCashierSp_Click;
+            // 
+            // btnTop5Sp
+            // 
+            btnTop5Sp.BackColor = Color.FromArgb(124, 58, 237);
+            btnTop5Sp.FlatAppearance.BorderSize = 0;
+            btnTop5Sp.FlatStyle = FlatStyle.Flat;
+            btnTop5Sp.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnTop5Sp.ForeColor = Color.White;
+            btnTop5Sp.Location = new Point(672, 14);
+            btnTop5Sp.Name = "btnTop5Sp";
+            btnTop5Sp.Size = new Size(160, 34);
+            btnTop5Sp.TabIndex = 5;
+            btnTop5Sp.Text = "🏆 Top 5 Bán chạy (SP)";
+            btnTop5Sp.UseVisualStyleBackColor = false;
+            btnTop5Sp.Click += btnTop5Sp_Click;
+            // 
+            // btnCancelOrder
+            // 
+            btnCancelOrder.BackColor = Color.FromArgb(198, 40, 40);
+            btnCancelOrder.FlatAppearance.BorderSize = 0;
+            btnCancelOrder.FlatStyle = FlatStyle.Flat;
+            btnCancelOrder.Font = new Font("Segoe UI", 9F, FontStyle.Bold);
+            btnCancelOrder.ForeColor = Color.White;
+            btnCancelOrder.Location = new Point(838, 14);
+            btnCancelOrder.Name = "btnCancelOrder";
+            btnCancelOrder.Size = new Size(162, 34);
+            btnCancelOrder.TabIndex = 6;
+            btnCancelOrder.Text = "↩ Hủy đơn & Hoàn kho";
+            btnCancelOrder.UseVisualStyleBackColor = false;
+            btnCancelOrder.Click += btnCancelOrder_Click;
             // 
             // pnlKpiRow
             // 
@@ -174,7 +225,7 @@ namespace MiniSupermarket.WinForms
             lblRevenueTitle.Name = "lblRevenueTitle";
             lblRevenueTitle.Size = new Size(288, 24);
             lblRevenueTitle.TabIndex = 0;
-            lblRevenueTitle.Text = "TỔNG DOANH THU TRONG NGÀY";
+            lblRevenueTitle.Text = "TỔNG DOANH THU";
             // 
             // lblTotalRevenue
             // 
@@ -209,7 +260,7 @@ namespace MiniSupermarket.WinForms
             lblBestTitle.Name = "lblBestTitle";
             lblBestTitle.Size = new Size(334, 24);
             lblBestTitle.TabIndex = 0;
-            lblBestTitle.Text = "MẶT HÀNG BÁN CHẠY NHẤT";
+            lblBestTitle.Text = "ĐIỂM NHẤN HIỆU SUẤT / BÁN CHẠY";
             // 
             // lblBestSeller
             // 
@@ -276,7 +327,7 @@ namespace MiniSupermarket.WinForms
             Controls.Add(pnlFilterBar);
             Name = "FormQuickReport";
             Padding = new Padding(14);
-            Text = "Báo cáo Doanh thu & Hiệu suất Ca bán - Bách hóa Mini Hồng Phát";
+            Text = "Báo cáo Doanh thu & Stored Procedure - Bách hóa Mini Hồng Phát";
             Load += FormQuickReport_Load;
             pnlFilterBar.ResumeLayout(false);
             pnlFilterBar.PerformLayout();
@@ -296,6 +347,9 @@ namespace MiniSupermarket.WinForms
         private DateTimePicker dtpReportDate;
         private Button btnRunReport;
         private Button btnSampleDate;
+        private Button btnCashierSp;
+        private Button btnTop5Sp;
+        private Button btnCancelOrder;
         private Panel pnlKpiRow;
         private Panel cardOrders;
         private Label lblOrdersTitle;

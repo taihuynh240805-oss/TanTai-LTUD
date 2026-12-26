@@ -11,6 +11,7 @@ namespace MiniSupermarket.WinForms
     public partial class FormPOS : Form
     {
         private readonly List<CartItemDto> _cart = new();
+        private int _selectedCustomerId = 15; // Mặc định khách vãng lai (CustomerId = 15 theo chuẩn Buổi 5 - Tiết 5)
 
         public FormPOS()
         {
@@ -30,26 +31,29 @@ namespace MiniSupermarket.WinForms
 
         private void SetupCartGrid()
         {
+            dgvCart.ReadOnly = false;
             dgvCart.AutoGenerateColumns = false;
             dgvCart.Columns.Clear();
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { Name = "ProductId", DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 75 });
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { Name = "Barcode", DataPropertyName = "Barcode", HeaderText = "Mã vạch", Width = 125 });
-            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { Name = "ProductName", DataPropertyName = "ProductName", HeaderText = "Tên Sản Phẩm", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill });
+            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { Name = "ProductId", DataPropertyName = "ProductId", HeaderText = "Mã SP", Width = 75, ReadOnly = true });
+            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { Name = "Barcode", DataPropertyName = "Barcode", HeaderText = "Mã vạch", Width = 125, ReadOnly = true });
+            dgvCart.Columns.Add(new DataGridViewTextBoxColumn { Name = "ProductName", DataPropertyName = "ProductName", HeaderText = "Tên Sản Phẩm", AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill, ReadOnly = true });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "UnitPrice",
                 DataPropertyName = "UnitPrice",
                 HeaderText = "Đơn Giá",
                 Width = 110,
+                ReadOnly = true,
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight }
             });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn
             {
                 Name = "Quantity",
                 DataPropertyName = "Quantity",
-                HeaderText = "SL",
-                Width = 65,
-                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter }
+                HeaderText = "SL (Sửa được)",
+                Width = 95,
+                ReadOnly = false,
+                DefaultCellStyle = new DataGridViewCellStyle { Alignment = DataGridViewContentAlignment.MiddleCenter, BackColor = Color.FromArgb(254, 249, 195) }
             });
             dgvCart.Columns.Add(new DataGridViewTextBoxColumn
             {
@@ -57,11 +61,27 @@ namespace MiniSupermarket.WinForms
                 DataPropertyName = "TotalPrice",
                 HeaderText = "Thành Tiền",
                 Width = 125,
+                ReadOnly = true,
                 DefaultCellStyle = new DataGridViewCellStyle { Format = "N0", Alignment = DataGridViewContentAlignment.MiddleRight }
             });
+
+            dgvCart.CellEndEdit += dgvCart_CellEndEdit;
         }
 
-        // Bắt sự kiện quét mã Barcode (nhấn Enter)
+        private void dgvCart_CellEndEdit(object? sender, DataGridViewCellEventArgs e)
+        {
+            if (e.RowIndex >= 0 && e.RowIndex < _cart.Count && dgvCart.Columns[e.ColumnIndex].Name == "Quantity")
+            {
+                var cellVal = dgvCart.Rows[e.RowIndex].Cells["Quantity"].Value?.ToString();
+                if (int.TryParse(cellVal, out int newQty) && newQty > 0)
+                {
+                    _cart[e.RowIndex].Quantity = newQty;
+                }
+                BeginInvoke(new Action(UpdateCartDisplay));
+            }
+        }
+
+        // Bắt sự kiện quét mã Barcode (nhấn Enter) -> Gọi API ADO.NET SqlDataReader siêu tốc (Tiết 2 - Buổi 5)
         private async void txtBarcode_KeyDown(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Enter && !string.IsNullOrWhiteSpace(txtBarcode.Text))
@@ -88,7 +108,8 @@ namespace MiniSupermarket.WinForms
         {
             try
             {
-                var response = await ApiClientService.Client.GetAsync($"products/barcode/{Uri.EscapeDataString(barcode)}");
+                // Kết nối trực tiếp vào AdoProductController (GET /api/ado-products/barcode/{barcode}) dùng SqlDataReader
+                var response = await ApiClientService.Client.GetAsync($"ado-products/barcode/{Uri.EscapeDataString(barcode)}");
                 if (!response.IsSuccessStatusCode)
                 {
                     MessageBox.Show($"Không tìm thấy sản phẩm có mã vạch '{barcode}'!\n(Gợi ý mã mẫu: 893456789001 -> 893456789020)",
@@ -103,20 +124,9 @@ namespace MiniSupermarket.WinForms
                     return;
                 }
 
-                if (product.StockQuantity <= 0)
-                {
-                    MessageBox.Show($"Sản phẩm '{product.ProductName}' đã hết hàng trong kho!", "Hết tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    return;
-                }
-
                 var existingItem = _cart.FirstOrDefault(c => c.ProductId == product.ProductId);
                 if (existingItem != null)
                 {
-                    if (existingItem.Quantity + 1 > product.StockQuantity)
-                    {
-                        MessageBox.Show($"Tồn kho chỉ còn {product.StockQuantity} sản phẩm!", "Cảnh báo tồn kho", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                        return;
-                    }
                     existingItem.Quantity++;
                 }
                 else
@@ -158,7 +168,8 @@ namespace MiniSupermarket.WinForms
             string phone = txtCustomerPhone.Text.Trim();
             if (string.IsNullOrEmpty(phone))
             {
-                lblCustomerName.Text = "Khách vãng lai (Không tích điểm)";
+                _selectedCustomerId = 15;
+                lblCustomerName.Text = "Khách vãng lai (CustomerId = 15)";
                 lblCustomerName.ForeColor = Color.FromArgb(71, 85, 105);
                 return;
             }
@@ -170,18 +181,21 @@ namespace MiniSupermarket.WinForms
 
                 if (matched != null)
                 {
+                    _selectedCustomerId = matched.CustomerId;
                     txtCustomerPhone.Text = matched.PhoneNumber;
-                    lblCustomerName.Text = $"{matched.CustomerName} | Hạng: {matched.MembershipRank} ({matched.RewardPoints} điểm)";
+                    lblCustomerName.Text = $"#{matched.CustomerId} - {matched.CustomerName} | {matched.MembershipRank} ({matched.RewardPoints} đ)";
                     lblCustomerName.ForeColor = Color.FromArgb(21, 128, 61);
                 }
                 else
                 {
-                    lblCustomerName.Text = "Chưa có thẻ thành viên (Sẽ tính Khách vãng lai)";
+                    _selectedCustomerId = 15;
+                    lblCustomerName.Text = "Chưa có thẻ TV (Tính Khách vãng lai #15)";
                     lblCustomerName.ForeColor = Color.FromArgb(180, 83, 9);
                 }
             }
             catch
             {
+                _selectedCustomerId = 15;
                 lblCustomerName.Text = "Không tra cứu được khách hàng";
             }
         }
@@ -231,6 +245,7 @@ namespace MiniSupermarket.WinForms
             }
         }
 
+        // Gọi POST /api/checkout (CheckoutController - SqlTransaction chuẩn ACID của Buổi 5 Tiết 5)
         private async void btnCheckout_Click(object sender, EventArgs e)
         {
             if (_cart.Count == 0)
@@ -241,24 +256,27 @@ namespace MiniSupermarket.WinForms
 
             try
             {
-                var orderRequest = new
+                var checkoutPayload = new
                 {
-                    CashierUsername = SessionManager.CurrentUsername,
-                    CustomerPhone = txtCustomerPhone.Text.Trim(),
+                    CashierUsername = string.IsNullOrWhiteSpace(SessionManager.CurrentUsername) ? "cashier01" : SessionManager.CurrentUsername,
+                    CustomerId = _selectedCustomerId,
                     Items = _cart.Select(i => new { i.ProductId, i.Quantity, i.UnitPrice }).ToList()
                 };
 
-                var response = await ApiClientService.Client.PostAsJsonAsync("orders/checkout", orderRequest);
+                var response = await ApiClientService.Client.PostAsJsonAsync("checkout", checkoutPayload);
                 if (response.IsSuccessStatusCode)
                 {
-                    string orderInfo = "Thanh toán thành công và đã cập nhật trừ kho SQL Server!";
+                    string orderInfo = "Thanh toán hóa đơn POS thành công (SqlTransaction Commit)!";
                     try
                     {
                         using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
-                        if (doc.RootElement.TryGetProperty("orderCode", out var codeProp))
-                        {
-                            orderInfo = $"Thanh toán thành công!\nMã hóa đơn: {codeProp.GetString()}\nTổng thanh toán: {_cart.Sum(x => x.TotalPrice):N0} đ";
-                        }
+                        string code = doc.RootElement.TryGetProperty("orderCode", out var cProp) ? cProp.GetString() ?? "" : "";
+                        int id = doc.RootElement.TryGetProperty("orderId", out var idProp) ? idProp.GetInt32() : 0;
+                        int pts = doc.RootElement.TryGetProperty("rewardPointsAdded", out var pProp) ? pProp.GetInt32() : 0;
+                        orderInfo = $"Thanh toán POS thành công (ACID Commit)!\n" +
+                                    $"- Mã hóa đơn: #{id} ({code})\n" +
+                                    $"- Tổng tiền: {_cart.Sum(x => x.TotalPrice):N0} đ\n" +
+                                    $"- Điểm thưởng cộng khách: +{pts} điểm";
                     }
                     catch { }
 
@@ -267,14 +285,16 @@ namespace MiniSupermarket.WinForms
                     UpdateCartDisplay();
                     txtCashReceived.Clear();
                     txtCustomerPhone.Clear();
-                    lblCustomerName.Text = "Khách vãng lai (Không tích điểm)";
+                    _selectedCustomerId = 15;
+                    lblCustomerName.Text = "Khách vãng lai (CustomerId = 15)";
                     lblCustomerName.ForeColor = Color.FromArgb(71, 85, 105);
                     txtBarcode.Focus();
                 }
                 else
                 {
-                    string err = await ApiClientService.ReadApiErrorMessageAsync(response, "Thanh toán thất bại từ máy chủ!");
-                    MessageBox.Show(err, "Lỗi thanh toán", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                    // Hiển thị trực tiếp thông báo Rollback an toàn từ SqlTransaction khi vượt quá tồn kho
+                    string err = await ApiClientService.ReadApiErrorMessageAsync(response, "Thanh toán thất bại và đã Rollback!");
+                    MessageBox.Show(err, "SqlTransaction Rollback (ACID)", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 }
             }
             catch (Exception ex)

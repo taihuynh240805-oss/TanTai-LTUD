@@ -179,7 +179,12 @@ namespace MiniSupermarket.WinForms
 
                     if (doc.RootElement.TryGetProperty("message", out var msgProp) && !string.IsNullOrWhiteSpace(msgProp.GetString()))
                     {
-                        return msgProp.GetString()!;
+                        string mainMsg = msgProp.GetString()!;
+                        if (doc.RootElement.TryGetProperty("errorDetail", out var detailProp) && !string.IsNullOrWhiteSpace(detailProp.GetString()))
+                        {
+                            return $"{mainMsg}\n\nChi tiết: {detailProp.GetString()}";
+                        }
+                        return mainMsg;
                     }
                 }
             }
