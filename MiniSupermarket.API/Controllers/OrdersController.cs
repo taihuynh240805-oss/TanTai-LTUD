@@ -111,7 +111,7 @@ namespace MiniSupermarket.API.Controllers
                         d.ProductId,
                         Barcode = d.Product != null ? d.Product.Barcode : string.Empty,
                         ProductName = d.Product != null ? d.Product.ProductName : $"Sản phẩm #{d.ProductId}",
-                        Unit = d.Product != null ? d.Product.Unit : string.Empty,
+                        CurrentStock = d.Product != null ? d.Product.StockQuantity : 0,
                         d.Quantity,
                         d.UnitPrice,
                         d.LineTotal

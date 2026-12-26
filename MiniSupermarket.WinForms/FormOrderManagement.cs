@@ -246,9 +246,9 @@ namespace MiniSupermarket.WinForms
 
             if (dgvOrderDetails.Columns["ProductId"] is DataGridViewColumn c1) { c1.HeaderText = "Mã SP"; c1.FillWeight = 9; }
             if (dgvOrderDetails.Columns["Barcode"] is DataGridViewColumn c2) { c2.HeaderText = "Mã vạch (Barcode)"; c2.FillWeight = 18; }
-            if (dgvOrderDetails.Columns["ProductName"] is DataGridViewColumn c3) { c3.HeaderText = "Tên mặt hàng"; c3.FillWeight = 35; }
-            if (dgvOrderDetails.Columns["Unit"] is DataGridViewColumn c4) { c4.HeaderText = "ĐVT"; c4.FillWeight = 10; }
-            if (dgvOrderDetails.Columns["Quantity"] is DataGridViewColumn c5) { c5.HeaderText = "Số lượng"; c5.FillWeight = 10; }
+            if (dgvOrderDetails.Columns["ProductName"] is DataGridViewColumn c3) { c3.HeaderText = "Tên mặt hàng"; c3.FillWeight = 34; }
+            if (dgvOrderDetails.Columns["CurrentStock"] is DataGridViewColumn c4) { c4.HeaderText = "Tồn kho hiện tại"; c4.FillWeight = 12; }
+            if (dgvOrderDetails.Columns["Quantity"] is DataGridViewColumn c5) { c5.HeaderText = "SL mua"; c5.FillWeight = 10; }
             if (dgvOrderDetails.Columns["UnitPrice"] is DataGridViewColumn c6)
             {
                 c6.HeaderText = "Đơn giá (đ)";
@@ -289,7 +289,7 @@ namespace MiniSupermarket.WinForms
         public int ProductId { get; set; }
         public string Barcode { get; set; } = string.Empty;
         public string ProductName { get; set; } = string.Empty;
-        public string Unit { get; set; } = string.Empty;
+        public int CurrentStock { get; set; }
         public int Quantity { get; set; }
         public decimal UnitPrice { get; set; }
         public decimal LineTotal { get; set; }
