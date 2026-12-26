@@ -136,6 +136,37 @@ using (var scope = app.Services.CreateScope())
                 IsActive = true
             });
         }
+        // Đồng bộ địa chỉ 2 cấp mới sau sáp nhập của TP.HCM cho 15 khách hàng mẫu nếu CSDL cũ vẫn còn lưu tên Quận
+        var mergedAddresses = new Dictionary<int, string>
+        {
+            [1] = "123 Lê Lợi, Phường Bến Thành, TP.HCM",
+            [2] = "45 Điện Biên Phủ, Phường Xuân Hòa, TP.HCM",
+            [3] = "88 Quang Trung, Phường Gò Vấp, TP.HCM",
+            [4] = "102 Xô Viết Nghệ Tĩnh, Phường Thạnh Mỹ Tây, TP.HCM",
+            [5] = "15 Phan Xích Long, Phường Cầu Kiệu, TP.HCM",
+            [6] = "234 Hoàng Văn Thụ, Phường Tân Sơn Hòa, TP.HCM",
+            [7] = "312 Ba Tháng Hai, Phường Hòa Hưng, TP.HCM",
+            [8] = "56 Nguyễn Thị Thập, Phường Tân Hưng, TP.HCM",
+            [9] = "79 Kinh Dương Vương, Phường An Lạc, TP.HCM",
+            [10] = "18 Hoàng Diệu, Phường Xóm Chiếu, TP.HCM",
+            [11] = "405 Lê Văn Khương, Phường Tân Thới Hiệp, TP.HCM",
+            [12] = "123 Long Thuận, Phường Long Phước, TP.HCM",
+            [13] = "67 Lũy Bán Bích, Phường Tân Phú, TP.HCM",
+            [14] = "142 Phạm Thế Hiển, Phường Chánh Hưng, TP.HCM",
+            [15] = "89 An Dương Vương, Phường An Đông, TP.HCM"
+        };
+
+        var legacyCustomers = db.Customers
+            .Where(c => c.CustomerId >= 1 && c.CustomerId <= 15 && c.Address != null && (c.Address.Contains("Quận") || c.Address.Contains("Thủ Đức")))
+            .ToList();
+        foreach (var cust in legacyCustomers)
+        {
+            if (mergedAddresses.TryGetValue(cust.CustomerId, out var newAddr))
+            {
+                cust.Address = newAddr;
+            }
+        }
+
         db.SaveChanges();
 
         logger.LogInformation("Đã kết nối và đồng bộ CSDL SQL Server (TanTai_HongPhatMiniDb) thành công.");
