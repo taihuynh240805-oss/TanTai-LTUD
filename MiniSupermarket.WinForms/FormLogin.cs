@@ -94,7 +94,11 @@ namespace MiniSupermarket.WinForms
                 }
                 else
                 {
-                    MessageBox.Show($"Đăng nhập thất bại (Mã phản hồi HTTP {(int)response.StatusCode})!\nHãy kiểm tra kết nối SQL Server trong appsettings.json.",
+                    string rawErr = await response.Content.ReadAsStringAsync();
+                    string firstLine = string.IsNullOrWhiteSpace(rawErr)
+                        ? "Hãy kiểm tra kết nối SQL Server trong appsettings.json hoặc cửa sổ Console của API."
+                        : rawErr.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)[0];
+                    MessageBox.Show($"Đăng nhập thất bại (Mã phản hồi HTTP {(int)response.StatusCode})!\nChi tiết: {firstLine}",
                         "Lỗi máy chủ", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
