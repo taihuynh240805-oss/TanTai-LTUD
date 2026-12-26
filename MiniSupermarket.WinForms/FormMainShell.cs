@@ -86,21 +86,23 @@ namespace MiniSupermarket.WinForms
             switch (role.ToUpperInvariant())
             {
                 case "ADMIN":
-                    // Quản trị viên: Toàn quyền sử dụng tất cả 6 phân hệ
+                    // Quản trị viên: Toàn quyền sử dụng tất cả 7 phân hệ
                     btnPOS.Visible = true;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     btnCustomer.Visible = true;
+                    btnOrders.Visible = true;
                     btnReports.Visible = true;
                     btnUserManage.Visible = true;
                     break;
 
                 case "CASHIER":
-                    // Thu ngân: Được bán hàng POS và XEM / TRA CỨU danh mục, sản phẩm, khách hàng (chế độ Read-Only)
+                    // Thu ngân: Được bán hàng POS và XEM / TRA CỨU danh mục, sản phẩm, khách hàng, hóa đơn (chế độ Read-Only)
                     btnPOS.Visible = true;
                     btnCategory.Visible = true;
                     btnProduct.Visible = true;
                     btnCustomer.Visible = true;
+                    btnOrders.Visible = true;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     break;
@@ -109,6 +111,7 @@ namespace MiniSupermarket.WinForms
                     // Thủ kho: Chỉ quản lý Danh mục nhóm hàng và Sản phẩm tồn kho
                     btnPOS.Visible = false;
                     btnCustomer.Visible = false;
+                    btnOrders.Visible = false;
                     btnReports.Visible = false;
                     btnUserManage.Visible = false;
                     btnCategory.Visible = true;
@@ -174,6 +177,17 @@ namespace MiniSupermarket.WinForms
                 return;
             }
             OpenChildForm(new FormCustomerManagement(), "QUẢN LÝ KHÁCH HÀNG & TÍCH ĐIỂM", btnCustomer);
+        }
+
+        // 5. Quản lý Hóa đơn & Chi tiết bán lẻ (Admin toàn quyền & Hủy đơn hoàn kho ACID, Cashier tra cứu Read-Only)
+        private void btnOrders_Click(object sender, EventArgs e)
+        {
+            if (SessionManager.CurrentRole != "Admin" && SessionManager.CurrentRole != "Cashier")
+            {
+                MessageBox.Show("Bạn không có quyền truy cập phân hệ Quản lý Hóa đơn!", "Từ chối truy cập", MessageBoxButtons.OK, MessageBoxIcon.Stop);
+                return;
+            }
+            OpenChildForm(new FormOrderManagement(), "QUẢN LÝ HÓA ĐƠN & CHI TIẾT BÁN LẺ", btnOrders);
         }
 
         // 5. Báo cáo Doanh thu (Chỉ Admin) - Phân quyền hai lớp theo yêu cầu Bài tập mở rộng Buổi 4

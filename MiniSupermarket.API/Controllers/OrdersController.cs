@@ -18,6 +18,108 @@ namespace MiniSupermarket.API.Controllers
             _context = context;
         }
 
+        // 0. DANH SÁCH & TRA CỨU HÓA ĐƠN (GET /api/orders?keyword=...&fromDate=...&toDate=...)
+        // Cho phép Admin và Cashier tra cứu lịch sử hóa đơn bán lẻ
+        [HttpGet]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> GetOrders(
+            [FromQuery] string? keyword,
+            [FromQuery] DateTime? fromDate,
+            [FromQuery] DateTime? toDate)
+        {
+            var query = _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Customer)
+                .AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(keyword))
+            {
+                string kw = keyword.Trim();
+                query = query.Where(o =>
+                    o.OrderCode.Contains(kw) ||
+                    o.CashierUsername.Contains(kw) ||
+                    (o.Customer != null && (o.Customer.CustomerName.Contains(kw) || o.Customer.PhoneNumber.Contains(kw))));
+            }
+
+            if (fromDate.HasValue)
+            {
+                DateTime start = fromDate.Value.Date;
+                query = query.Where(o => o.CreatedDate >= start);
+            }
+
+            if (toDate.HasValue)
+            {
+                DateTime endExclusive = toDate.Value.Date.AddDays(1);
+                query = query.Where(o => o.CreatedDate < endExclusive);
+            }
+
+            var orders = await query
+                .OrderByDescending(o => o.CreatedDate)
+                .ThenByDescending(o => o.OrderId)
+                .Select(o => new
+                {
+                    o.OrderId,
+                    o.OrderCode,
+                    o.CreatedDate,
+                    o.CashierUsername,
+                    o.CustomerId,
+                    CustomerName = o.Customer != null ? o.Customer.CustomerName : "Khách vãng lai",
+                    CustomerPhone = o.Customer != null ? o.Customer.PhoneNumber : string.Empty,
+                    o.TotalItems,
+                    o.FinalAmount,
+                    o.RewardPoints
+                })
+                .ToListAsync();
+
+            return Ok(orders);
+        }
+
+        // 0.1. XEM CHI TIẾT TỪNG MÓN HÀNG TRONG HÓA ĐƠN (GET /api/orders/{id})
+        [HttpGet("{id:int}")]
+        [Authorize(Roles = "Admin,Cashier")]
+        public async Task<IActionResult> GetOrderById(int id)
+        {
+            var order = await _context.Orders
+                .AsNoTracking()
+                .Include(o => o.Customer)
+                .Include(o => o.OrderDetails)
+                    .ThenInclude(od => od.Product)
+                .FirstOrDefaultAsync(o => o.OrderId == id);
+
+            if (order == null)
+            {
+                return NotFound(new { message = $"Không tìm thấy hóa đơn có mã ID = {id}!" });
+            }
+
+            return Ok(new
+            {
+                order.OrderId,
+                order.OrderCode,
+                order.CreatedDate,
+                order.CashierUsername,
+                order.CustomerId,
+                CustomerName = order.Customer != null ? order.Customer.CustomerName : "Khách vãng lai",
+                CustomerPhone = order.Customer != null ? order.Customer.PhoneNumber : string.Empty,
+                order.TotalItems,
+                order.FinalAmount,
+                order.RewardPoints,
+                Details = order.OrderDetails
+                    .OrderBy(d => d.OrderDetailId)
+                    .Select(d => new
+                    {
+                        d.OrderDetailId,
+                        d.ProductId,
+                        Barcode = d.Product != null ? d.Product.Barcode : string.Empty,
+                        ProductName = d.Product != null ? d.Product.ProductName : $"Sản phẩm #{d.ProductId}",
+                        Unit = d.Product != null ? d.Product.Unit : string.Empty,
+                        d.Quantity,
+                        d.UnitPrice,
+                        d.LineTotal
+                    })
+                    .ToList()
+            });
+        }
+
         // 1. THANH TOÁN HÓA ĐƠN TẠI QUẦY POS (POST /api/orders/checkout)
         // Cho phép Admin và Cashier thực hiện thanh toán, tự động trừ tồn kho và cộng điểm khách hàng
         [HttpPost("checkout")]

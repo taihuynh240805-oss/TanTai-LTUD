@@ -22,6 +22,7 @@ namespace MiniSupermarket.WinForms
             panelSidebarMenu = new Panel();
             btnUserManage = new Button();
             btnReports = new Button();
+            btnOrders = new Button();
             btnCustomer = new Button();
             btnProduct = new Button();
             btnCategory = new Button();
@@ -95,6 +96,7 @@ namespace MiniSupermarket.WinForms
             // 
             panelSidebarMenu.Controls.Add(btnUserManage);
             panelSidebarMenu.Controls.Add(btnReports);
+            panelSidebarMenu.Controls.Add(btnOrders);
             panelSidebarMenu.Controls.Add(btnCustomer);
             panelSidebarMenu.Controls.Add(btnProduct);
             panelSidebarMenu.Controls.Add(btnCategory);
@@ -182,6 +184,25 @@ namespace MiniSupermarket.WinForms
             btnCustomer.UseVisualStyleBackColor = false;
             btnCustomer.Click += btnCustomer_Click;
             // 
+            // btnOrders
+            // 
+            btnOrders.BackColor = Color.FromArgb(24, 30, 48);
+            btnOrders.Cursor = Cursors.Hand;
+            btnOrders.Dock = DockStyle.Top;
+            btnOrders.FlatAppearance.BorderSize = 0;
+            btnOrders.FlatStyle = FlatStyle.Flat;
+            btnOrders.Font = new Font("Segoe UI", 10.25F, FontStyle.Bold);
+            btnOrders.ForeColor = Color.White;
+            btnOrders.Location = new Point(0, 204);
+            btnOrders.Name = "btnOrders";
+            btnOrders.Padding = new Padding(16, 0, 0, 0);
+            btnOrders.Size = new Size(240, 48);
+            btnOrders.TabIndex = 4;
+            btnOrders.Text = "🧾  Quản lý Hóa đơn";
+            btnOrders.TextAlign = ContentAlignment.MiddleLeft;
+            btnOrders.UseVisualStyleBackColor = false;
+            btnOrders.Click += btnOrders_Click;
+            // 
             // btnReports
             // 
             btnReports.BackColor = Color.FromArgb(24, 30, 48);
@@ -191,11 +212,11 @@ namespace MiniSupermarket.WinForms
             btnReports.FlatStyle = FlatStyle.Flat;
             btnReports.Font = new Font("Segoe UI", 10.25F, FontStyle.Bold);
             btnReports.ForeColor = Color.White;
-            btnReports.Location = new Point(0, 204);
+            btnReports.Location = new Point(0, 252);
             btnReports.Name = "btnReports";
             btnReports.Padding = new Padding(16, 0, 0, 0);
             btnReports.Size = new Size(240, 48);
-            btnReports.TabIndex = 4;
+            btnReports.TabIndex = 5;
             btnReports.Text = "📊  Báo cáo Doanh thu";
             btnReports.TextAlign = ContentAlignment.MiddleLeft;
             btnReports.UseVisualStyleBackColor = false;
@@ -210,11 +231,11 @@ namespace MiniSupermarket.WinForms
             btnUserManage.FlatStyle = FlatStyle.Flat;
             btnUserManage.Font = new Font("Segoe UI", 10.25F, FontStyle.Bold);
             btnUserManage.ForeColor = Color.White;
-            btnUserManage.Location = new Point(0, 252);
+            btnUserManage.Location = new Point(0, 300);
             btnUserManage.Name = "btnUserManage";
             btnUserManage.Padding = new Padding(16, 0, 0, 0);
             btnUserManage.Size = new Size(240, 48);
-            btnUserManage.TabIndex = 5;
+            btnUserManage.TabIndex = 6;
             btnUserManage.Text = "🛡  Quản trị Tài khoản";
             btnUserManage.TextAlign = ContentAlignment.MiddleLeft;
             btnUserManage.UseVisualStyleBackColor = false;
@@ -343,6 +364,7 @@ namespace MiniSupermarket.WinForms
         private Button btnCategory;
         private Button btnProduct;
         private Button btnCustomer;
+        private Button btnOrders;
         private Button btnReports;
         private Button btnUserManage;
         private Panel panelUserFooter;
